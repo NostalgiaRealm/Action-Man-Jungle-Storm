@@ -1,120 +1,106 @@
 #!/usr/bin/env node
-// Controller, overlays, skipping, settings and the developer section in a browser (docs/functional-parity.md).
-//   node tools/check-controls.mjs pad|overlay|settings [--url http://localhost:8095/] [--browser chromium|firefox|webkit]
-// pad:      launch to save and relaunch with a simulated standard gamepad only (not real hardware)
-// overlay:  E, X (pad), one click and the button skip one part; F9 and "Show skip button" in all combinations
-// settings: both languages, the about text, the craft sheets and their print dialog, the developer section and back
+// Every way to steer, and the port's own buttons, in a real browser (docs/functional-parity.md).
+//   node tools/check-controls.mjs keys|touch|pad|capture|overlay|settings|dev [--browser chromium|firefox|webkit] [--url URL]
+// Action Man's place and what he does come from the game itself (window.__game.state().man).
 import path from 'node:path';
-import { openPlayer, results, opt, args, sleep, ROOT } from './lib/player.mjs';
-import { maze, jigsaw } from './lib/desktop-play.mjs';
-
-const part = args[0], engine = opt('browser', 'chromium'), out = path.resolve(ROOT, opt('out', `work/controls/${engine}-${part}`));
-const { check, log, finish } = results(`controls ${part} ${engine}`);
+import { ROOT, openPlayer, results, opt, args, sleep } from './lib/player.mjs';
+const part = args[0], engine = opt('browser', 'chromium'), url = opt('url', 'http://localhost:8097/');
+const { check, log, finish, list } = results(`${part} ${engine}`), out = path.join(ROOT, `tools/out/controls/${engine}-${part}`);
 const fakePad = () => {
-  const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0, touched: false }));
+  const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0, touched: false })); let there = true;
   const gp = { id: 'test pad', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons, timestamp: 0 };
-  let there = true;
   window.__pad = (k, down) => { buttons[k].pressed = down; buttons[k].value = down ? 1 : 0; };
   window.__axes = (a) => { gp.axes = a; };
   window.__plug = (on) => { there = on; if (!on) { const e = new Event('gamepaddisconnected'); e.gamepad = gp; window.dispatchEvent(e); } };
   navigator.getGamepads = () => (there ? [gp, null, null, null] : [null, null, null, null]);
+  window.print = () => { window.__asked = (window.__asked || 0) + 1; };
 };
-let p;
-const pad = async (k, hold = 110) => { await p.page.evaluate((b) => window.__pad(b, true), k); await sleep(hold); await p.page.evaluate((b) => window.__pad(b, false), k); await sleep(140); };
-const mouse = async () => (await p.value('the mouseH && the mouseV')).split(' ').map(Number);
-/** Moves the game's cursor with the right stick until it is within 5 pixels. */
-const stick = async (x, y) => {
-  for (let k = 0; k < 260; k++) {
-    const [mx, my] = await p.page.evaluate(() => window.__game.pointer()); const dx = x - mx, dy = y - my;
-    if (Math.hypot(dx, dy) < 5) break;
-    const f = (d) => Math.sign(d) * Math.min(1, 0.32 + Math.abs(d) / 160) * (Math.abs(d) < 2 ? 0 : 1);
-    await p.page.evaluate((a) => window.__axes(a), [0, 0, f(dx), f(dy)]); await sleep(25);
-  }
-  await p.page.evaluate(() => window.__axes([0, 0, 0, 0])); await sleep(120);
-};
-const start = async (profile) => { p = await openPlayer({ out, log, profile }); await p.context.addInitScript(fakePad); await p.page.goto('about:blank'); return p; };
-const ready = () => p.page.waitForFunction(() => window.crossOriginIsolated && !document.getElementById('play').disabled, null, { timeout: 60000 });
-/** Presses X until the game waits at one of the frames of a movie. */
-const padSkipTo = async (movie, from, to = from, ms = 60000) => { const end = Date.now() + ms; let w; while (Date.now() < end) { w = await p.where(); if (w.movie === movie && w.frame >= from && w.frame <= to) return; const s = await p.st(); if (s.talk && !s.skip) await pad(2); await sleep(150); } throw new Error(`pad skip to ${movie} ${from}: ${JSON.stringify(w)}`); };
-const press = async (n) => { await stick(...await p.middle(n)); await pad(0); };
-const padBoot = async () => {
-  await p.page.goto(opt('url', 'http://localhost:8095/')); await ready(); await sleep(400); await pad(0);
-  await padSkipTo('KLNTJE00', 3); await sleep(300); await press(50); await padSkipTo('KLNTJE02', 1355, 1360); await sleep(400);
-};
-const shown = (sel) => p.page.locator(sel).isVisible();
+const p = await openPlayer({ out, log, touch: part === 'touch', init: fakePad, dpr: part === 'touch' ? 2 : undefined });
+const { page } = p, man = async () => (await p.st()).man;
+const pad = async (k, hold = 120) => { await page.evaluate((b) => window.__pad(b, true), k); await sleep(hold); await page.evaluate((b) => window.__pad(b, false), k); await sleep(160); };
+const axes = (...a) => page.evaluate((v) => window.__axes(v), a);
+const shown = (sel) => page.locator(sel).isVisible();
+/** Does something and says how far Action Man went and how often he began something else. */
+const moved = async (act, ms = 700) => { const a = await man(); await act(); await sleep(ms); const b = await man(); return { dx: b[0] - a[0], dy: b[1] - a[1], did: b[3] - a[3] }; };
+const four = async (name, press, release) => { for (const [dir, k, s] of [['left', 0, -1], ['right', 0, 1], ['up', 1, -1], ['down', 1, 1]]) { const m = await moved(() => press(dir)); await release(dir); await sleep(200); check(`${name} ${dir}`, [m.dx, m.dy][k] * s > 25, JSON.stringify(m)); } };
+const toLevel = async () => { await p.headquarters(0); await p.mission(); await sleep(1800); };
 const parts = {
+  async keys() {
+    await toLevel();
+    const K = { right: 'ArrowRight', left: 'ArrowLeft', up: 'ArrowUp', down: 'ArrowDown' }, W = { right: 'KeyD', left: 'KeyA', up: 'KeyW', down: 'KeyS' };
+    await p.move(320, 240); await sleep(900);
+    await four('arrow', (d) => page.keyboard.down(K[d]), (d) => page.keyboard.up(K[d]));
+    await four('WASD', (d) => page.keyboard.down(W[d]), (d) => page.keyboard.up(W[d]));
+    await p.move(150, 120); await sleep(1500); const m = await man(); check('the mouse: Action Man goes to the pointer', Math.hypot(m[0] - 150, m[1] - 120) < 40, m.join());
+    const s0 = (await p.st()).audio.plays; await p.down(150, 120); await sleep(600); await p.up(); check('mouse button: action', (await p.st()).audio.plays > s0);
+    const h = await moved(async () => { await page.keyboard.down('Space'); }, 500); await page.keyboard.up('Space'); log('space', JSON.stringify(h));
+    await page.keyboard.press('Escape'); await sleep(800); check('Esc asks', (await p.st()).cursor); await p.click(210, 285); await sleep(900); check('thumb down: the mission goes on', (await p.st()).level === 1);
+    await page.keyboard.press('F12'); await sleep(1500); check('F12 prints the picture', await page.evaluate(() => window.__asked) === 1); await p.until((s) => !s.paused, 5000, 'going on after printing');
+  },
+  async touch() {
+    await toLevel(); const box = async (s) => { const b = await page.locator(s).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b.width]; };
+    const T = (type, pts) => (p.cdp ? p.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }) : null);
+    await p.down(400, 200); await sleep(400); check('a finger brings the touch controls', await shown('#touch')); await p.shot('touch'); await p.up();
+    await p.down(120, 150); await sleep(1500); let m = await man(); check('Action Man goes to the finger', Math.hypot(m[0] - 120, m[1] - 150) < 40, m.join()); await p.up(); await p.down(320, 240); await sleep(1200); await p.up();
+    const [sx, sy, w] = await box('#t-stick'), D = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1] };
+    await four('stick', async (d) => { await T('touchStart', [[sx, sy]]); await T('touchMove', [[sx + D[d][0] * w * 0.4, sy + D[d][1] * w * 0.4]]); }, () => T('touchEnd', []));
+    const [ax, ay] = await box('#t-action'); let s0 = (await p.st()).audio.plays; await T('touchStart', [[ax, ay]]); await sleep(600); await T('touchEnd', []); check('the action button', (await p.st()).audio.plays > s0);
+    s0 = (await p.st()).audio.plays; const q = await p.at(320, 100); await T('touchStart', [[q.x, q.y]]); await sleep(60); await T('touchEnd', []); await sleep(600); check('a tap is the action', (await p.st()).audio.plays > s0);
+    // stick and action together
+    await T('touchStart', [[sx, sy]]); await T('touchStart', [[sx, sy], [ax, ay]]); const both = await moved(() => T('touchMove', [[sx - w * 0.4, sy], [ax, ay]])); await T('touchEnd', []); check('stick and action together', both.dx < -25, JSON.stringify(both));
+    await T('touchStart', [[200, 60]]); await T('touchStart', [[200, 60], [300, 60]]); await T('touchStart', [[200, 60], [300, 60], [400, 60]]); await T('touchEnd', []); await sleep(300); check('three fingers hide everything', (await p.st()).clean && !(await shown('#touch')) && !(await shown('#bar')));
+    await T('touchStart', [[200, 60]]); await T('touchStart', [[200, 60], [300, 60]]); await T('touchStart', [[200, 60], [300, 60], [400, 60]]); await T('touchEnd', []); await sleep(300); check('and bring it back', !(await p.st()).clean);
+    await page.tap('#t-leave'); await sleep(900); check('✕ asks to leave', (await p.st()).cursor); await p.shot('question'); await p.click(210, 200); await sleep(2500); await p.films(); check('a tap on the thumb leaves the mission', !(await p.st()).level); await p.shot('left');
+  },
   async pad() {
-    await start(); await padBoot(); check('A starts the game, X skips the opening and the presentation', true); await p.shot('room');
-    const [, y0] = await p.page.evaluate(() => window.__game.pointer()); await pad(12); await pad(15); await sleep(300); const [x1, y1] = await p.page.evaluate(() => window.__game.pointer()); check('the D-pad jumps between the objects', y1 !== y0 || x1 > 0, `${x1} ${y1}`);
-    // the edges of the picture and disconnecting with a button held
-    await p.page.evaluate(() => window.__axes([-1, -1, 0, 0])); await sleep(2500); await p.page.evaluate(() => window.__axes([0, 0, 0, 0]));
-    const [ex, ey] = await mouse(); check('the cursor stops at the edge', ex === 0 && ey === 0, `${ex} ${ey}`);
-    await stick(320, 470); await p.page.evaluate(() => window.__pad(0, true)); await sleep(300);
-    const held = await p.value('the mouseDown'); await p.page.evaluate(() => window.__plug(false)); await sleep(400);
-    check('unplugging releases a held button', held === '1' && await p.value('the mouseDown') === '0', held);
-    await p.page.evaluate(() => { window.__pad(0, false); window.__plug(true); }); await sleep(300);
-    // pause and a setting
-    await pad(9); await sleep(300); const paused = await p.st(); const v0 = await p.page.inputValue('#s-vol'); await pad(14); await pad(14);
-    const v1 = await p.page.inputValue('#s-vol'); await p.shot('settings'); await pad(9); await sleep(300);
-    check('Start pauses, the D-pad changes the volume, Start goes on', paused.paused && Number(v1) === Number(v0) - 10 && !(await p.st()).paused, `${v0} ${v1}`);
-    await maze(p, check, press); await pad(1); await p.at_('KLNTJE02', 1355, 1360); check('B leaves the maze menu', true); await sleep(400);
-    await press(71); await p.at_('PUZZEL', 1, 99); await sleep(900); await stick(...await p.middle(40));
-    const click = p.sprite; p.sprite = async () => { await pad(0); };                    // the size button, with A
-    await jigsaw(p, check, async (from, to) => { await stick(...from); await p.page.evaluate(() => window.__pad(0, true)); await sleep(250); await stick(...to); await p.page.evaluate(() => window.__pad(0, false)); await sleep(200); }); p.sprite = click;
-    await pad(1); await p.at_('KLNTJE02', 1355, 1360); check('B leaves the jigsaw', true); await sleep(500);
-    await press(55); await padSkipTo('KLNTJE02', 1960, 1990, 30000).catch(() => {}); await p.page.waitForFunction(() => !document.getElementById('start').hidden, null, { timeout: 60000 }); check('STOP ends the game, the start page returns', true); await p.shot('ended');
-    const dir = p.dir; await p.close(); await start(dir); await padBoot();
-    check('after a relaunch the room opens and the volume is kept', (await p.page.evaluate(() => JSON.parse(localStorage.getItem('junglestorm.ui')).volume)) === Number(v1));
+    await page.goto(url); await page.waitForFunction(() => window.crossOriginIsolated && window.__game); await sleep(600);
+    await pad(15); const f1 = await page.evaluate(() => document.activeElement.dataset.language); await pad(14); const f0 = await page.evaluate(() => document.activeElement.dataset.language); check('D-pad on the language screen', f1 !== f0 && f0 === '0', `${f0} ${f1}`);
+    await pad(0); await p.until((s) => s.film, 90000, 'A starts the game'); const end = Date.now() + 40000; let quiet = 0; while (Date.now() < end && quiet < 10) { if ((await p.st()).film) { quiet = 0; await pad(2); } else { quiet++; await sleep(100); } } await p.until((s) => s.cursor, 20000, 'title'); await sleep(600); check('A starts, X skips the films', true);
+    const go = async (x, y) => { for (let k = 0; k < 200; k++) { const { pointer: a } = await p.st(), dx = x - a.x, dy = y - a.y; if (Math.hypot(dx, dy) < 6) break; const f = (d) => (Math.abs(d) < 2 ? 0 : Math.sign(d) * Math.min(1, 0.35 + Math.abs(d) / 200)); await axes(0, 0, f(dx), f(dy)); await sleep(20); } await axes(0, 0, 0, 0); await sleep(150); };
+    await go(40, 425); await pad(0, 250); await sleep(2500); await go(200, 300); await pad(0, 250); await sleep(1500); await p.shot('medals'); await go(56, 380); await pad(0, 250); await sleep(1500); await go(448, 205); await pad(0, 250);
+    for (const e = Date.now() + 60000; Date.now() < e && !(await p.st()).level;) { if ((await p.st()).film) await pad(2); await sleep(150); }
+    check('stick and A: medal hall, back and through the door', (await p.st()).level === 1); await sleep(1800);
+    await axes(1, 0, 0, 0); await sleep(900); await axes(0, 0, 0, 0); await sleep(200);
+    const D = { right: 15, left: 14, up: 12, down: 13 }, A = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1] };
+    await four('D-pad', (d) => page.evaluate((k) => window.__pad(k, true), D[d]), (d) => page.evaluate((k) => window.__pad(k, false), D[d]));
+    await four('left stick', (d) => axes(...A[d], 0, 0), () => axes(0, 0, 0, 0));
+    let s0 = (await p.st()).audio.plays; await pad(0, 600); check('A: action', (await p.st()).audio.plays > s0); s0 = (await p.st()).audio.plays; await pad(7, 600); check('R2: action', (await p.st()).audio.plays > s0);
+    await axes(1, 0, 0, 0); await sleep(200); await page.evaluate(() => window.__plug(false)); await sleep(400); const m = await moved(() => {}, 500); check('unplugging stops him', Math.abs(m.dx) < 12, JSON.stringify(m)); await axes(0, 0, 0, 0); await page.evaluate(() => window.__plug(true)); await sleep(200);
+    await pad(9); const v0 = await page.inputValue('#s-vol'); check('Start pauses', (await p.st()).paused); await pad(14); await pad(14); const v1 = await page.inputValue('#s-vol'); await p.shot('paused'); await pad(9); check('D-pad changes the volume, Start goes on', Number(v0) - Number(v1) === 10 && !(await p.st()).paused, `${v0} ${v1}`);
+    await pad(8, 1200); check('Select held hides all', (await p.st()).clean); await pad(8, 1200); check('and shows all', !(await p.st()).clean);
+    await pad(3); await sleep(900); check('Y asks to leave', (await p.st()).cursor); await go(210, 200); await pad(0, 250); await sleep(2500); check('A leaves the mission', !(await p.st()).level);
+  },
+  async capture() {
+    await toLevel(); await page.click('#b-settings'); await page.selectOption('#s-mouse', 'capture'); await page.click('#s-close'); await p.click(320, 240); await sleep(1500);
+    const locked = await page.evaluate(() => document.pointerLockElement?.id); check('a click captures the mouse', locked === 'screen', locked);
+    if (locked) { const m = await moved(async () => { for (let k = 0; k < 12; k++) { await page.evaluate(() => document.getElementById('screen').dispatchEvent(new PointerEvent('pointermove', { movementX: 14, movementY: 0, pointerType: 'mouse', bubbles: true }))); await sleep(40); } }, 200); check('its movement moves him', m.dx > 25, JSON.stringify(m)); }
+    await page.evaluate(() => document.exitPointerLock()); await sleep(900); check('letting go is the game\'s Esc', (await p.st()).cursor);
   },
   async overlay() {
-    await start(); await p.boot();
-    // a story: one skip goes to the next page that plays, not further
-    const intro = async () => { await p.lingo('go(1, "KLNTJE02.dir")'); await sleep(500); await p.lingo('go(1, "SAP.DIR")'); await p.until((s) => s.talk === 1 && s.movie === 'SAP', 20000, 'the story plays'); await sleep(700); };
-    const set = async (o) => { await p.page.click('#b-settings'); for (const [id, v] of Object.entries(o)) await p.page.setChecked(id, v); await p.page.click('#s-close'); };
-    const ways = { E: () => p.page.keyboard.press('KeyE'), 'pad X': () => pad(2), 'one click': () => p.click(320, 60) };
-    const once = async (name, act) => { await intro(); const a = (await p.where()).frame; await act(); let far = a; const end = Date.now() + 1500; while (Date.now() < end) { far = Math.max(far, (await p.where()).frame); await sleep(60); } check(name, far > a + 3 && far - a <= 45, `frame ${a} to ${far}`); };
     let n = 0;
-    for (const button of [true, false]) {
-      await set({ '#s-skip': button });
-      for (const clean of [false, true]) {
-        if (clean) await p.page.keyboard.press('F9');
-        const name = `button ${button ? 'on' : 'off'}, F9 ${clean ? 'on' : 'off'}`; await intro();
-        check(name + ': visible overlays', await shown('#b-skip') === (button && !clean) && await shown('#b-settings') === !clean); await p.shot(`overlay-${n++}`);
-        for (const [way, act] of Object.entries(ways)) await once(`${name}: ${way} skips one page`, act);
-        if (clean) await p.page.keyboard.press('F9');
-      }
+    for (const button of [true, false]) for (const clean of [false, true]) {
+      await page.goto(url); await page.evaluate((b) => { const u = JSON.parse(localStorage.getItem('junglestorm.ui') || '{}'); u.skipButton = b; localStorage.setItem('junglestorm.ui', JSON.stringify(u)); }, button);
+      const ways = { E: () => page.keyboard.press('KeyE'), 'pad X': () => pad(2), ...(button && !clean ? { button: () => page.click('#b-skip') } : {}) };
+      await p.choose(0); await p.until((s) => s.film, 20000, 'film'); if (clean) await page.keyboard.press('F9'); await sleep(400);
+      const name = `button ${button ? 'on' : 'off'}, F9 ${clean ? 'on' : 'off'}`; check(name + ': what shows', await shown('#b-skip') === (button && !clean) && await shown('#b-settings') === !clean); await p.shot('overlay' + n++);
+      const nth = (await p.st()).films; await ways[Object.keys(ways)[n % Object.keys(ways).length]](); const cut = await p.until((s) => s.films === nth + 1, 4000, 'the next film').then(() => true, () => false); check(`${name}: ${Object.keys(ways)[n % Object.keys(ways).length]} skips`, cut); await p.films();
     }
-    await set({ '#s-skip': true, '#s-fps': true }); await once('the button skips one page', () => p.page.click('#b-skip'));
-    await once('a held E skips one page', async () => { await p.page.keyboard.down('KeyE'); for (let k = 0; k < 10; k++) { await sleep(60); await p.page.keyboard.down('KeyE'); } await p.page.keyboard.up('KeyE'); });
-    await p.page.keyboard.down('F9'); for (let k = 0; k < 6; k++) { await sleep(60); await p.page.keyboard.down('F9'); } await p.page.keyboard.up('F9');
-    check('a held F9 switches once', (await p.st()).clean && !(await shown('#fps')) && !(await shown('#b-mute')));
-    await p.lingo('go(1354, "KLNTJE02.dir")'); await p.at_('KLNTJE02', 1355, 1360); await p.move(620, 470); await sleep(300);
-    const [mx, my] = await mouse(); check('hidden buttons take no input', my > 460 && mx > 600, `${mx} ${my}`);
-    await pad(8, 1300); check('Select held brings the overlays back', !(await p.st()).clean && await shown('#fps'));
-    const dir = p.dir; await p.close(); await start(dir); await p.boot(); check('the choices are kept', await p.page.evaluate(() => { const u = JSON.parse(localStorage.getItem('junglestorm.ui')); return u.skipButton === true && u.fps === true; }));
   },
   async settings() {
-    await start(); await p.page.addInitScript(() => { window.__printed = 0; window.print = () => { window.__printed++; setTimeout(() => window.dispatchEvent(new Event('afterprint')), 300); }; }); await p.boot();
-    const text = () => p.page.locator('#settings').innerText(), unfold = () => p.page.evaluate(() => { for (const d of document.querySelectorAll('#settings details')) d.open = true; });
-    await p.page.click('#b-settings');
-    await p.page.selectOption('#s-lang', 'en'); const en = await text(); await p.shot('en');
-    await p.page.selectOption('#s-lang', 'nl'); const nl = await text(); await p.shot('nl');
-    check('settings in English and Dutch', /Settings/.test(en) && /Show skip button/i.test(en) && /Instellingen/.test(nl) && /Toon knop Overslaan/.test(nl));
-    await p.page.click('#s-help'); await p.page.waitForFunction(() => document.getElementById('help-text').textContent.length > 100, null, { timeout: 5000 }).catch(() => {}); const about = await p.page.locator('#help-text').innerText(); check('the about text', about.length > 200 && /Polyvisie/.test(about), about.length); await p.shot('about');
-    await p.page.keyboard.press('Escape'); if (!(await shown('#settings'))) await p.page.click('#b-settings');
-    await unfold(); await p.page.waitForFunction(() => document.querySelectorAll('#sheets > *').length === 7, null, { timeout: 20000 }); await sleep(1500); await p.shot('sheets');
-    await p.page.locator('#sheets > *').first().click(); await sleep(1500); check('a craft sheet opens the print dialog', await p.page.evaluate(() => window.__printed) === 1);
-    if (!(await shown('#settings'))) await p.page.click('#b-settings');
-    await p.page.click('#s-close').catch(() => {}); await p.sprite(41); await p.at_('KLNTJE02', 1475, 1490); check('the game goes on after printing', true);
-    check('the developer section is closed at first', await p.page.evaluate(() => document.getElementById('d-tools').hidden));
-    await p.page.click('#b-settings'); await unfold(); await p.page.click('#d-start'); await p.until((s) => s.dev && s.running, 60000, 'developer session'); await p.skipTo('KLNTJE00', 3);
-    const open = async (id, name) => { if (!(await shown('#settings'))) await p.page.click('#b-settings'); await unfold(); await p.page.selectOption(id, name); await p.page.locator('#d-tools .line').filter({ has: p.page.locator(id) }).locator('button').click(); };
-    await open('#d-part', 'DOOLHOF2'); await p.at_('DOOLHOF2', 1, 9999); check('developer: a part opens', true);
-    for (const name of ['DOOLHOF', 'KLNTJE0X', 'KLNTJEXX', 'KLONKO', 'KLOONKO', 'SAPKX', 'XX']) { await open('#d-old', name); await p.at_(name, 1, 9999); await sleep(1500); await p.shot('dev-' + name); check('developer: ' + name + ' opens', true); }
-    await p.page.click('#b-settings'); await unfold(); await p.shot('dev'); await p.page.click('#d-stop'); await p.until((s) => !s.dev && s.running, 60000, 'regular game'); await p.skipTo('KLNTJE00', 3);
-    check('back to the regular game', true);
+    await p.headquarters(0); await page.click('#b-settings'); await page.evaluate(() => { const v = document.getElementById('s-vol'); v.value = '60'; v.dispatchEvent(new Event('input', { bubbles: true })); }); await page.setChecked('#s-fps', true); await page.click('#s-close'); await p.shot('hq');
+    await p.click(120, 109); await sleep(2500); await p.click(587, 60); await sleep(900); await p.shot('computer'); await sleep(600); const kept = await page.evaluate(() => localStorage.getItem('junglestorm.save.en')); check('the game\'s own setting is written', /StatusBar/i.test(kept || ''), (kept || '').slice(0, 200));
+    await p.click(80, 440); await sleep(2000); await p.click(200, 300); await sleep(2500); await p.click(560, 95); await sleep(2500); await p.click(56, 290); await sleep(2500); check('the comic page goes to the printer', await page.evaluate(() => window.__asked) === 1); await p.shot('print'); await p.until((s) => !s.paused, 5000, 'on');
+    await p.headquarters(0); const u = await page.evaluate(() => JSON.parse(localStorage.getItem('junglestorm.ui'))); check('settings are kept after a reload', u.volume === 60 && u.fps); await p.click(120, 109); await sleep(2500); await p.shot('computer-again');
+  },
+  async dev() {
+    await toLevel(); const before = await page.evaluate(() => localStorage.getItem('junglestorm.save.en')); await p.shot('regular');
+    await page.click('#b-settings'); await page.click('#d-dev summary'); await page.setChecked('#d-monitor', true); await page.waitForFunction(() => document.querySelectorAll('#d-file option').length > 100, null, { timeout: 20000 }); await p.shot('section');
+    const names = await page.locator('#d-file option').allTextContents(); let bad = 0;
+    for (let k = 1; k < names.length; k += 6) { await page.selectOption('#d-file', { index: k }); const ok = await page.evaluate(async () => { const i = document.getElementById('d-img'), a = document.getElementById('d-audio'); if (!i.hidden) { await i.decode().catch(() => {}); return i.naturalWidth > 0; } return new Promise((r) => { if (a.readyState > 0) r(true); a.onloadedmetadata = () => r(a.duration > 0); a.onerror = () => r(false); setTimeout(() => r(a.readyState > 0), 3000); }); }); if (!ok) { bad++; log('does not open', names[k]); } }
+    check('leftover pictures and sounds open (every sixth)', bad === 0, `${names.length - 1} listed, ${bad} wrong`); await p.shot('leftover');
+    await page.click('#s-close'); await sleep(900); await p.shot('monitor'); check('the monitor flag is on', (await p.st()).monitor === 1);
+    await page.click('#b-settings'); await page.setChecked('#d-monitor', false); await page.click('#s-close'); await sleep(700); await p.shot('off'); check('progress is unchanged', before === await page.evaluate(() => localStorage.getItem('junglestorm.save.en')) && (await p.st()).monitor === 0);
   },
 };
-try { await parts[part](); check('no page errors', p.errors.length === 0, p.errors.join(' | ')); } catch (e) { check('run', false, e.message.slice(0, 400)); await p.shot('failed'); }
-await p.close();
-finish(path.join(out, 'result.json'), { browser: engine, part });
+try { await parts[part](); check('no page errors', !p.errors.length, p.errors.join(' | ')); } catch (e) { check('runs to its end', false, e.message.slice(0, 300)); await p.shot('failed'); }
+void list; await p.close(); finish(path.join(out, 'result.json'), { browser: engine, part });

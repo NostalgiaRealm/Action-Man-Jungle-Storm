@@ -2,6 +2,8 @@
 export const LANGUAGES = [[0, 'en', 'English', 'Action Man: Jungle Storm'], [2, 'nl', 'Nederlands', 'Action Man Jungle Storm'], [4, 'fr', 'Français', 'Action Man - Opération Jungle'], [5, 'it', 'Italiano', 'Action Man Missione Nella Giungla'], [7, 'es', 'Español', 'Action Man Tormenta Tropical']];
 const T = {};
 T.en = {
+  dev: 'Developer tools and unreleased content', devHint: 'For the curious: left behind by the makers and never part of the game. Nothing here changes your progress.', devMonitor: 'Monitor text in missions (frame rate, sprites, sounds)',
+  devFiles: 'Unused pictures and sounds', devFilesHint: 'Found on the CD-ROM; the game never opens these files.',
   choose: 'Choose your language', loading: 'Loading', starting: 'Starting…', restart: 'Start again', closed: 'Mission over. See you next time!',
   crashed: 'The game stopped: ', needSecure: 'This page needs HTTPS (or localhost) and a browser with SharedArrayBuffer.', noIsolation: 'This browser cannot start the game (no cross-origin isolation).', preparing: 'Preparing…',
   skip: 'Skip ⏭', skipTitle: 'Skip the film (E, tap, or X / Square on the controller)', paused: 'Paused', resume: 'Continue',
@@ -40,6 +42,8 @@ Films: FFmpeg's Indeo 5 and Cinepak decoders (LGPL 2.1 or later).
 A fan project without any tie to Hasbro. Action Man is a trademark of Hasbro.`,
 };
 T.nl = {
+  dev: 'Ontwikkelaarstools en onuitgebrachte inhoud', devHint: 'Voor nieuwsgierigen: achtergelaten door de makers en nooit deel van het spel. Je voortgang verandert hier niet door.', devMonitor: 'Meettekst in missies (beeldsnelheid, sprites, geluiden)',
+  devFiles: 'Ongebruikte plaatjes en geluiden', devFilesHint: 'Gevonden op de cd-rom; het spel opent deze bestanden nooit.',
   choose: 'Kies je taal', loading: 'Laden', starting: 'Starten…', restart: 'Opnieuw starten', closed: 'Missie voorbij. Tot de volgende keer!',
   crashed: 'Het spel is gestopt: ', needSecure: 'Deze pagina heeft HTTPS (of localhost) nodig en een browser met SharedArrayBuffer.', noIsolation: 'Deze browser kan het spel niet starten (geen cross-origin isolation).', preparing: 'Voorbereiden…',
   skip: 'Overslaan ⏭', skipTitle: 'Film overslaan (E, tik, of X / vierkant op de controller)', paused: 'Gepauzeerd', resume: 'Verder spelen',
@@ -78,6 +82,8 @@ Films: de Indeo 5- en Cinepak-decoders van FFmpeg (LGPL 2.1 of later).
 Een fanproject zonder band met Hasbro. Action Man is een handelsmerk van Hasbro.`,
 };
 T.fr = {
+  dev: 'Outils de développement et contenu inédit', devHint: 'Pour les curieux : laissé par les créateurs, jamais présent dans le jeu. Rien ici ne modifie ta progression.', devMonitor: 'Texte de contrôle en mission (images par seconde, sprites, sons)',
+  devFiles: 'Images et sons inutilisés', devFilesHint: 'Trouvés sur le CD-ROM ; le jeu n’ouvre jamais ces fichiers.',
   choose: 'Choisis ta langue', loading: 'Chargement', starting: 'Démarrage…', restart: 'Recommencer', closed: 'Mission terminée. À bientôt !',
   crashed: 'Le jeu s’est arrêté : ', needSecure: 'Cette page exige HTTPS (ou localhost) et un navigateur avec SharedArrayBuffer.', noIsolation: 'Ce navigateur ne peut pas lancer le jeu (pas d’isolation cross-origin).', preparing: 'Préparation…',
   skip: 'Passer ⏭', skipTitle: 'Passer le film (E, toucher, ou X / Carré sur la manette)', paused: 'Pause', resume: 'Continuer',
@@ -116,6 +122,8 @@ Films : décodeurs Indeo 5 et Cinepak de FFmpeg (LGPL 2.1 ou ultérieure).
 Projet de fans sans lien avec Hasbro. Action Man est une marque de Hasbro.`,
 };
 T.it = {
+  dev: 'Strumenti di sviluppo e contenuti inediti', devHint: 'Per i curiosi: lasciati dagli autori e mai parte del gioco. Niente qui cambia i tuoi progressi.', devMonitor: 'Testo di controllo nelle missioni (fotogrammi, sprite, suoni)',
+  devFiles: 'Immagini e suoni non usati', devFilesHint: 'Trovati nel CD-ROM; il gioco non apre mai questi file.',
   choose: 'Scegli la lingua', loading: 'Caricamento', starting: 'Avvio…', restart: 'Ricomincia', closed: 'Missione finita. Alla prossima!',
   crashed: 'Il gioco si è fermato: ', needSecure: 'Questa pagina richiede HTTPS (o localhost) e un browser con SharedArrayBuffer.', noIsolation: 'Questo browser non può avviare il gioco (manca l’isolamento cross-origin).', preparing: 'Preparazione…',
   skip: 'Salta ⏭', skipTitle: 'Salta il filmato (E, tocco, o X / Quadrato sul controller)', paused: 'In pausa', resume: 'Continua',
@@ -154,6 +162,8 @@ Filmati: decodificatori Indeo 5 e Cinepak di FFmpeg (LGPL 2.1 o successiva).
 Un progetto di appassionati senza legami con Hasbro. Action Man è un marchio di Hasbro.`,
 };
 T.es = {
+  dev: 'Herramientas de desarrollo y contenido inédito', devHint: 'Para curiosos: lo dejaron los creadores y nunca formó parte del juego. Nada de esto cambia tu progreso.', devMonitor: 'Texto de control en las misiones (imágenes por segundo, sprites, sonidos)',
+  devFiles: 'Imágenes y sonidos sin usar', devFilesHint: 'Están en el CD-ROM; el juego nunca abre estos archivos.',
   choose: 'Elige tu idioma', loading: 'Cargando', starting: 'Iniciando…', restart: 'Empezar de nuevo', closed: 'Misión terminada. ¡Hasta la próxima!',
   crashed: 'El juego se ha detenido: ', needSecure: 'Esta página necesita HTTPS (o localhost) y un navegador con SharedArrayBuffer.', noIsolation: 'Este navegador no puede iniciar el juego (sin aislamiento de origen cruzado).', preparing: 'Preparando…',
   skip: 'Saltar ⏭', skipTitle: 'Saltar la película (E, un toque, o X / Cuadrado en el mando)', paused: 'En pausa', resume: 'Continuar',

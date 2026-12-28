@@ -139,7 +139,7 @@ export const bytesOf = (size) => async (r) => {
   return b.length < (size ?? (r.headers.get('Content-Encoding') ? 0 : Number(r.headers.get('Content-Length')))) ? SHORT : b;
 };
 /** The same, telling how far it is: onProgress(bytes so far). */
-export const streamOf = (size, onProgress) => async (r) => {
+export const streamOf = (size, onProgress = () => {}) => async (r) => {
   const out = new Uint8Array(size), reader = r.body.getReader();
   let at = 0;
   for (;;) {

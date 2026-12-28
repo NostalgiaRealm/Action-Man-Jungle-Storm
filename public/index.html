@@ -61,6 +61,13 @@
     <p class="hint" data-t="hideHint"></p>
     <details><summary data-t="controls"></summary><pre data-t="controlsText"></pre></details>
     <details><summary data-t="about"></summary><pre data-t="aboutText"></pre><p class="hint" id="s-info"></p></details>
+    <details id="d-dev"><summary data-t="dev"></summary>
+      <p class="hint" data-t="devHint"></p>
+      <label class="check"><input id="d-monitor" type="checkbox"> <span data-t="devMonitor"></span></label>
+      <label><span data-t="devFiles"></span><select id="d-file"></select></label>
+      <div id="d-view"><img id="d-img" alt="" hidden><audio id="d-audio" controls hidden></audio></div>
+      <p class="hint" data-t="devFilesHint"></p>
+    </details>
     <div class="row"><button id="s-language" data-t="otherLanguage"></button><button id="s-erase" data-t="erase"></button></div>
     <div class="row"><button id="s-close" class="primary" data-t="close"></button></div>
   </div>

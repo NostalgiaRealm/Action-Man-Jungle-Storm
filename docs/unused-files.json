@@ -1,0 +1,341 @@
+{
+ "Adv01a": [
+  "Sfx\\Clang.wav",
+  "Sfx\\Explode1.wav",
+  "Sfx\\Explode2.wav",
+  "Sfx\\Explode4.wav",
+  "Sfx\\Explode5.wav",
+  "Dynam\\SPVshield.snd",
+  "Dynam\\UI01.usi",
+  "Dynam\\XNewUser.usi",
+  "Dynam\\Pick Ups\\MstripPAL.bmp",
+  "Dynam\\Pick Ups\\NstripPAL.bmp",
+  "Dynam\\NewStealth\\ejectspritePAL.bmp",
+  "Dynam\\NewStealth\\freefallstripPAL.bmp",
+  "Dynam\\NewStealth\\JetejectPAL.bmp"
+ ],
+ "Adv01b": [
+  "StaticAKAKFireR.spg",
+  "StaticAKAKStaticR.spg",
+  "stealthbouncebomb.spg",
+  "Static\\Tunnel\\TunEdgLQH.bmp",
+  "Static\\Tunnel\\TunEdgRTopH.bmp",
+  "StatAnim\\batPAL001.bmp",
+  "Sfx\\Beep2.wav",
+  "Sfx\\Explode4.wav",
+  "Sfx\\Explode5.wav",
+  "Sfx\\Launch.wav",
+  "Sfx\\Missile.wav",
+  "Sfx\\Tank.wav",
+  "Dynam\\Pick Ups\\CstripPAL.bmp",
+  "Dynam\\Pick Ups\\IstripPAL.bmp",
+  "Dynam\\Pick Ups\\OstripPAL.bmp",
+  "Dynam\\Pick Ups\\TstripPAL.bmp",
+  "Dynam\\AKAK\\AKAKBase.bmp"
+ ],
+ "Adv02": [
+  "Sfx\\Bounce3.wav",
+  "Sfx\\DrXFire.wav",
+  "Sfx\\FizzExpl.wav",
+  "Sfx\\NinjaExpl.wav",
+  "Sfx\\NinjaFal.wav",
+  "Sfx\\ParaExpl.wav",
+  "Sfx\\RockEx.wav",
+  "Sfx\\Wrong.wav",
+  "Dynam\\UIAMParachute.usi",
+  "Dynam\\Pick Ups\\health.bmp",
+  "Dynam\\Pick Ups\\shield.bmp",
+  "Dynam\\Pick Ups\\weapon.bmp",
+  "Dynam\\Explosions\\Bombexplo.bmp"
+ ],
+ "Adv03": [
+  "StatAnim\\BenefactorPAL.bmp",
+  "Sfx\\Blank.wav",
+  "Sfx\\horn1.wav",
+  "Sfx\\horn2.wav",
+  "Dynam\\AMDuckLandJetty.spg",
+  "Dynam\\AMJumpLandJetty.spg",
+  "Dynam\\AMOllieLandJetty.spg",
+  "Dynam\\HSignPAL.bmp",
+  "Dynam\\UIAMNoControl.usi",
+  "Dynam\\Pick Ups\\health.bmp",
+  "Dynam\\Pick Ups\\healthstripPAL.bmp",
+  "Dynam\\AMSkate\\discrightstripPAL.bmp",
+  "Dynam\\AMSkate\\sparksrightPAL.bmp"
+ ],
+ "Adv04": [
+  "Static\\PagodaTilesProcessed\\PagBasCentDoorPAL.bmp",
+  "Static\\PagodaTilesProcessed\\PagBasCentTopPAL.bmp",
+  "Static\\PagodaTilesProcessed\\PagBaseLeftPAL.bmp",
+  "Static\\PagodaTilesProcessed\\PagBaseLeftTopPAL.bmp",
+  "Static\\PagodaTilesProcessed\\PagIntTilePAL.bmp",
+  "Static\\PagodaTilesProcessed\\PagLeftBasCentWndwPAL.bmp",
+  "Static\\PagodaTilesProcessed\\PagodaBasRightPAL.bmp",
+  "Static\\PagodaTilesProcessed\\PagodaBasRightTopPAL.bmp",
+  "Static\\PagodaTilesProcessed\\PagRightBasCentWndwPAL.bmp",
+  "StatAnim\\PagndwtripProcessed\\PagWndwStripPAL.bmp",
+  "StatAnim\\BurnAnimProcessed\\BurnBrStripPAL.bmp",
+  "Sfx\\BombExp.wav",
+  "Sfx\\NinjaEx.wav",
+  "Sfx\\Pulse1.wav",
+  "Sfx\\Swipe.wav",
+  "Sfx\\Thunder.wav",
+  "Dynam\\TTank2DropPickUp.spg",
+  "Dynam\\Tank\\TShootstripPAL.bmp",
+  "Dynam\\Pick Ups\\shield.bmp",
+  "Dynam\\Pick Ups\\weapon.bmp",
+  "Dynam\\Action Man\\Blank2.bmp",
+  "Dynam\\Action Man\\Blank3.bmp",
+  "Dynam\\Action Man\\bulletstrip2PAL.bmp",
+  "Dynam\\Action Man\\bulletstrip4.bmp"
+ ],
+ "Adv05": [
+  "Sfx\\AMKOFeet.wav",
+  "Sfx\\AMKOLand.wav",
+  "Sfx\\AMKOVoice.wav",
+  "Sfx\\AMRun1.wav",
+  "Sfx\\AMRun2.wav",
+  "Sfx\\FlameS.wav",
+  "Sfx\\IDFlipvoice.wav",
+  "Dynam\\Copy of CollectedLetterT.spg",
+  "Dynam\\Copy of CollectedPowerPoint.spg",
+  "Dynam\\Copy of PickUpLetterT.spg",
+  "Dynam\\ImpDragon\\animinfo.txt",
+  "Dynam\\Bombs\\BombGlowStrips\\LTopBomb3PAL.bmp",
+  "Dynam\\BckGrnd\\CastTwo1DamgPAL.bmp",
+  "Dynam\\BckGrnd\\CastTwo4DamgPAL.bmp"
+ ],
+ "Adv06": [
+  "Static\\SkyandSea\\NearseaBframe2PAL012.bmp",
+  "Static\\KrakenStealthSeaPal\\KStealthLPad1NearPAL.bmp",
+  "Sfx\\Chopperrel.wav"
+ ],
+ "Adv07": [
+  "Static\\SkyandSea\\NearseaAframe2PAL010.bmp",
+  "Static\\SkyandSea\\NearseaBframe1PAL011.bmp",
+  "Static\\SkyandSea\\NearseaBframe2PAL012.bmp",
+  "Dynam\\tmp-1925695",
+  "Dynam\\Pick Ups\\health.bmp",
+  "Dynam\\Pick Ups\\shield.bmp",
+  "Dynam\\Pick Ups\\weapon.bmp",
+  "Dynam\\FlySubStrips\\FlySubFireStripPAL.bmp",
+  "Dynam\\FlySubStrips\\FlySubFlyHITStripPAL.bmp",
+  "Dynam\\FlySubStrips\\FlySubFlyRightStripPAL.bmp",
+  "Dynam\\ActionMan\\bulletPAL.bmp"
+ ],
+ "Adv08": [
+  "Dynam\\PickUps\\health.bmp"
+ ],
+ "Adv09": [
+  "Static\\WALK\\WWayOKMid.tga",
+  "Static\\RigBase01\\pspbrwse.jbf",
+  "Static\\KrakenStealthSeaPal\\KStealthRig1DistantPAL.bmp",
+  "Sfx\\AMKOFeet.wav",
+  "Sfx\\AMKOLand.wav",
+  "Dynam\\PickUps\\health.bmp",
+  "Dynam\\JJet\\RocketDiveStrips\\RocketDiveFlareStripPAL.bmp",
+  "Dynam\\AMLift\\AMLiftRailPAL.bmp"
+ ],
+ "Adv10": [
+  "Sfx\\AMKOFeet.wav",
+  "Sfx\\AMKOLand.wav",
+  "Sfx\\AMRoll.wav",
+  "Sfx\\AMRun02.wav",
+  "Sfx\\AMStop.wav",
+  "Sfx\\KrakMove.wav",
+  "Dynam\\FrameMaker.ini",
+  "Dynam\\PickUps\\health.bmp",
+  "Dynam\\NewBeams\\HorizBeamcrossLeftPAL.bmp",
+  "Dynam\\NewBeams\\HorizBeamcrossLeftPALBot.bmp",
+  "Dynam\\NewBeams\\HorizBeamtilePALPAL.bmp",
+  "Dynam\\FlySubStrips\\FlySubRotateRightStripPAL.bmp"
+ ],
+ "Adv11": [
+  "Static\\Sky.zip",
+  "Static\\Sky\\streak1PAL.bmp",
+  "Static\\Sky\\streak2PAL.bmp",
+  "Static\\Sky\\streak3PAL.bmp",
+  "Static\\Sea\\seatopboyPAL002.bmp",
+  "StatAnim\\GGuntowerbaseprocessed\\GtowerbaseleftPAL.bmp",
+  "StatAnim\\GGuntowerbaseprocessed\\GtowerbaserightPAL.bmp",
+  "StatAnim\\GGuntowerbaseprocessed\\GtowerbasetopPAL.bmp",
+  "StatAnim\\Gackackstripprocessed\\GackackstripPAL.bmp",
+  "Sfx\\AkakExpl.wav",
+  "Sfx\\AKAKFire.wav",
+  "Sfx\\Explode1.wav",
+  "Sfx\\HeliAngr.wav",
+  "Sfx\\StealthFly.wav",
+  "Sfx\\StealthKO.wav",
+  "Dynam\\Pick Ups\\weapon.bmp",
+  "Dynam\\NewStealth\\Weapons\\jetbombstrip.bmp"
+ ],
+ "Adv12": [
+  "Static\\Canopy01PAL001.bmp",
+  "Static\\Canopy02PAL002.bmp",
+  "Static\\Canopy03PAL003.bmp",
+  "Static\\Canopy04PAL004.bmp",
+  "Static\\Canopy05PAL005.bmp",
+  "Static\\Sky\\streak1PAL.bmp",
+  "Static\\Sky\\streak2PAL.bmp",
+  "Static\\Sky\\streak3PAL.bmp",
+  "Sfx\\BallHit.wav",
+  "Sfx\\ChuteOpn.wav",
+  "Sfx\\Explode1.wav",
+  "Sfx\\Explode2.wav",
+  "Sfx\\GooSplat.wav",
+  "Sfx\\gunge.wav",
+  "Sfx\\JetDecl.wav",
+  "Sfx\\JetFall.wav",
+  "Sfx\\JetGo.wav",
+  "Sfx\\Level2.wav",
+  "Dynam\\Copy of TAMVoiceShout.trg",
+  "Dynam\\Copy of TAMVoiceWelcome.trg",
+  "Dynam\\Copy of TAMVoiceYeeHa.trg",
+  "Dynam\\Copy of TSPOUNDWind.trg",
+  "Dynam\\Copy of TVoiceBene.trg",
+  "Dynam\\Pick Ups\\shield.bmp",
+  "Dynam\\JetTrooper\\GTrooper.bmp"
+ ],
+ "Adv13": [
+  "Static\\MidTree\\MGtile20PAL.bmp",
+  "Static\\MidTree\\MGtile21PAL.bmp",
+  "Static\\MidTree\\MGTtile01PAL.bmp",
+  "Static\\MidTree\\MGTtile02PAL.bmp",
+  "Static\\MidTree\\MGTtile03PAL.bmp",
+  "Static\\MidTree\\MGTtilePAL.bmp",
+  "StatAnim\\Water\\JWaterstripPAL.bmp",
+  "Dynam\\TFtrapBack.trg",
+  "Dynam\\TFTrapFront.trg",
+  "Dynam\\Troopers\\Goo\\GDripstripPAL.bmp",
+  "Dynam\\Pick Ups\\shield.bmp",
+  "Dynam\\Pick Ups\\weapon.bmp"
+ ],
+ "Adv14": [
+  "Static\\FrontPlants\\FGP05PAL.bmp",
+  "Static\\FrontPlants\\FGP06PAL.bmp",
+  "Static\\Foreground\\FGtile07PAL.bmp",
+  "Sfx\\Buggy1.wav",
+  "Sfx\\BuggyHit.wav",
+  "Sfx\\ExplHit.wav",
+  "Sfx\\Explode5.wav",
+  "Sfx\\HovrBot1.wav",
+  "Sfx\\HovrFire.wav",
+  "Dynam\\Pick Ups\\shield.bmp",
+  "Dynam\\Pick Ups\\weapon.bmp",
+  "Dynam\\Gangrene\\GblightstripPAL.bmp"
+ ],
+ "Adv15": [
+  "Sfx\\AMKO.wav",
+  "Sfx\\AMKOfeet.wav",
+  "Sfx\\AMKOLand.wav",
+  "Sfx\\AMKOvoice.wav",
+  "Dynam\\Copy of GunGCenfire.spg",
+  "Dynam\\Copy of GunGCenIdle.spg",
+  "Dynam\\Copy of GunGCenWhirl.spg",
+  "Dynam\\PickUps\\shield.bmp",
+  "Dynam\\PickUps\\weapon.bmp",
+  "Dynam\\Cable\\Nodes\\Node3aPAL.bmp",
+  "Dynam\\Cable\\Nodes\\Node3PAL.bmp",
+  "Dynam\\Cable\\Nodes\\Node4aPAL.bmp",
+  "Dynam\\Cable\\Nodes\\Node4PAL.bmp",
+  "Dynam\\Cable\\Nodes\\Node5aPAL.bmp",
+  "Dynam\\Cable\\Nodes\\Node5PAL.bmp",
+  "Dynam\\Cable\\Nodes\\Node6aPAL.bmp",
+  "Dynam\\Cable\\Nodes\\Node6PAL.bmp",
+  "Dynam\\Cable\\Nodes\\Node7aPAL.bmp",
+  "Dynam\\Cable\\Nodes\\Node7PAL.bmp",
+  "Dynam\\Cable\\Nodes\\NuNode01PAL.bmp",
+  "Dynam\\Cable\\Nodes\\NuNode05PAL.bmp",
+  "Dynam\\Cable\\Nodes\\NuNode5aPAL.bmp",
+  "Dynam\\Cable\\Nodes\\NuNodePAL.bmp"
+ ],
+ "Adv16": [
+  "Dynam\\XGunShip\\SpritesPAL\\XGSReardamage2PAL.bmp",
+  "Dynam\\Pick Ups\\shield.bmp"
+ ],
+ "Adv17": [
+  "Dynam\\Pick Ups\\health.bmp",
+  "Dynam\\Pick Ups\\shield.bmp",
+  "Dynam\\Pick Ups\\weapon.bmp"
+ ],
+ "Adv18": [
+  "StatAnim\\Ice\\IceBridge2.bmp",
+  "Sfx\\Beep2.wav",
+  "Sfx\\ENGSUPER.WAV",
+  "Sfx\\Explode2.wav"
+ ],
+ "Adv19a": [
+  "Sfx\\KneeFire.wav",
+  "Sfx\\ShinFire.wav",
+  "Dynam\\Robot\\Sect01\\RgtLeg\\RKnee\\RCKTile09PAL.bmp"
+ ],
+ "Adv19b": [
+  "Sfx\\ChestFire.wav",
+  "Sfx\\HeartDie.wav",
+  "Sfx\\Robots.wav",
+  "Sfx\\StomachFire.wav",
+  "Dynam\\Copy of AMHocLBacHurt.spg"
+ ],
+ "Adv19c": [
+  "Sfx\\Headurn.wav",
+  "Sfx\\JetBomb.wav",
+  "Sfx\\JetThurstHi.wav",
+  "Sfx\\JetThurstLow.wav",
+  "Sfx\\NoseFire.wav",
+  "Dynam\\Copy of AMFLYOver3Back.spg",
+  "Dynam\\Copy of AMFLYOver4Back.spg",
+  "Dynam\\UIAMHovRBacOLD.usi",
+  "Dynam\\UIAMHovRForOLD.usi",
+  "Dynam\\SupplyCrate\\SupplycratestripPAL.bmp",
+  "Dynam\\Robot\\HEyeBeamPAL.bmp",
+  "Dynam\\Robot\\Sect04\\flarestripAPAL.bmp",
+  "Dynam\\Robot\\Sect04\\flarestripPAL.bmp"
+ ],
+ "Common": [
+  "Dummy.txt",
+  "Dynam\\MissLoadAnim.bmp"
+ ],
+ "Console": [
+  "Dummy.txt"
+ ],
+ "Credit": [
+  "Dummy.txt"
+ ],
+ "Missse": [
+  "Dummy.txt",
+  "sfx\\ComicTurnBack.wav"
+ ],
+ "Range": [
+  "Dummy.txt"
+ ],
+ "Range1": [
+  "Static\\shootbkg1PAL.bmp",
+  "Sfx\\ExitClose.wav",
+  "Sfx\\HangarOpen.wav",
+  "Sfx\\RangeClose.wav",
+  "Sfx\\RangeOpen.wav",
+  "Sfx\\XConsoleBeep02.wav",
+  "Dynam\\smlbangPAL.bmp"
+ ],
+ "Range2": [
+  "Static\\shootbkg1PAL.bmp",
+  "Sfx\\ExitClose.wav",
+  "Sfx\\HangarOpen.wav",
+  "Sfx\\RangeClose.wav",
+  "Sfx\\RangeOpen.wav"
+ ],
+ "Range3": [
+  "Static\\shootbkg1PAL.bmp",
+  "Sfx\\ExitClose.wav",
+  "Sfx\\HangarOpen.wav",
+  "Sfx\\RangeClose.wav",
+  "Sfx\\RangeOpen.wav",
+  "Dynam\\UI\\timercentrePAL.bmp"
+ ],
+ "Score": [
+  "Dummy.txt"
+ ],
+ "Title": [
+  "Dummy.txt"
+ ]
+}

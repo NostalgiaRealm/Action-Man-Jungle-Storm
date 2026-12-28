@@ -51,14 +51,18 @@ const nextPicture = (max) => {
 };
 
 // --- waits ----------------------------------------------------------------------------------------------------------
-let statsAt = 0;
+let statsAt = 0, filmNow = null;
 const poll = () => {
   if (dirty) publish();
   checkPause();
   if (!gameRef) return;
   const { host } = gameRef;
   if (Atomics.load(ctrl, CTRL.SKIP)) { host.skipFilm(); Atomics.store(ctrl, CTRL.SKIP, 0); }
-  Atomics.store(ctrl, CTRL.FILM, host.filmPlaying() ? 1 : 0);
+  const film = host.filmPlaying();
+  Atomics.store(ctrl, CTRL.FILM, film ? 1 : 0);
+  if (film && film !== filmNow) { filmNow = film; Atomics.add(ctrl, CTRL.FILMS, 1); }
+  // the flag of the game's own switch -M (FUN_00405500); its lines are drawn once a step, so no pictures between steps
+  { const on = Atomics.load(ctrl, CTRL.MONITOR), u8 = gameRef.m.u8; if (u8[0x452254] !== on) { u8[0x452254] = on; host.smooth.on = !on; } }
   if (Atomics.load(ctrl, CTRL.LEVEL) && host.nowMs() - host.walkedAt > 300) Atomics.store(ctrl, CTRL.LEVEL, 0);
   const t = performance.now();
   if (t - statsAt < 500) return;
@@ -279,7 +283,11 @@ async function start(init) {
   const game = await createGame({ wasm, meta, codeMap, film: filmWasm, platform, files });
   gameRef = game;
   const { host } = game;
-  host.onWalk = () => { if (!Atomics.load(ctrl, CTRL.LEVEL)) Atomics.store(ctrl, CTRL.LEVEL, 1); };
+  let doing = -1;
+  host.onWalk = (self) => {
+    const { i32, u16 } = gameRef.m, now = u16[(self + 4) >> 1];
+    Atomics.store(ctrl, CTRL.PLAYER, i32[(self + 0xc0) >> 2]); Atomics.store(ctrl, CTRL.PLAYER + 1, i32[(self + 0xc4) >> 2]); Atomics.store(ctrl, CTRL.PLAYER + 2, now);
+    if (now !== doing) { doing = now; Atomics.add(ctrl, CTRL.PLAYER + 3, 1); } if (!Atomics.load(ctrl, CTRL.LEVEL)) Atomics.store(ctrl, CTRL.LEVEL, 1); };
   if (host.unbound.length) log('unbound imports: ' + host.unbound.join(' '));
   post({ t: 'running' });
   t0 = performance.now();

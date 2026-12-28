@@ -284,7 +284,7 @@ for (const what of ['action', 'extra']) {
   el.addEventListener('pointerdown', (e) => { e.preventDefault(); if (id !== null) return; id = e.pointerId; setInput('touch'); ensureAudio(); el.classList.add('on'); el.setPointerCapture(id); press(what, true); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(type, up);
 }
-$('t-leave').addEventListener('click', () => tapKey(0x1B, 27));
+$('t-leave').addEventListener('pointerup', (e) => { e.preventDefault(); setInput('touch'); tapKey(0x1B, 27); });      // touches here make no click
 
 const VK_BY_CODE = { Space: 0x20, Enter: 0x0D, NumpadEnter: 0x0D, Escape: 0x1B, Backspace: 0x08, Tab: 0x09, ArrowLeft: 0x25, ArrowUp: 0x26, ArrowRight: 0x27, ArrowDown: 0x28, ShiftLeft: 0x10, ShiftRight: 0x10, ControlLeft: 0x11, ControlRight: 0x11, AltLeft: 0x12, AltRight: 0x12, Home: 0x24, End: 0x23, PageUp: 0x21, PageDown: 0x22, Insert: 0x2D, Delete: 0x2E };
 const vkOf = (e) => VK_BY_CODE[e.code] || (/^Key[A-Z]$/.test(e.code) ? e.code.charCodeAt(3) : /^Digit\d$/.test(e.code) ? e.code.charCodeAt(5) : /^F\d+$/.test(e.code) ? 0x6F + Number(e.code.slice(1)) : /^Numpad\d$/.test(e.code) ? 0x60 + Number(e.code.slice(6)) : e.keyCode & 0xFF);
@@ -682,6 +682,31 @@ onUi('s-touch', 'change', (el) => { ui.touch = el.checked; });
 onUi('s-fps', 'change', (el) => { ui.fps = el.checked; });
 onUi('s-pad', 'input', (el) => { ui.pad = Number(el.value); });
 $('s-close').addEventListener('click', closePanels);
+// developer tools and unreleased content (docs/hidden-content.md): nothing here is kept or loaded before it is opened
+$('d-monitor').addEventListener('change', (e) => { if (ctrl) Atomics.store(ctrl, CTRL.MONITOR, e.target.checked ? 1 : 0); });
+let leftovers = null;
+$('d-dev').addEventListener('toggle', async () => {
+  if (!$('d-dev').open || leftovers || !loadManifest) return;
+  leftovers = [];
+  const { unused } = await loadManifest, bytes = await pageFetch(baseUrl + unused.url, streamOf(unused.size));
+  const n = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + n)));
+  const list = $('d-file'); let group = null;
+  list.append(new Option('…', ''));
+  for (const [archive, name, at, size] of head) {
+    if (!group || group.label !== archive) { group = document.createElement('optgroup'); group.label = archive; list.append(group); }
+    group.append(new Option(name.split('\\').slice(-2).join(' / '), leftovers.length));
+    leftovers.push({ name, data: bytes.subarray(4 + n + at, 4 + n + at + size) });
+  }
+});
+let leftoverUrl = '';
+$('d-file').addEventListener('change', (e) => {
+  const f = e.target.value === '' ? null : leftovers[Number(e.target.value)], sound = !!f && /\.wav$/i.test(f.name), img = $('d-img'), au = $('d-audio');
+  au.pause(); URL.revokeObjectURL(leftoverUrl);
+  img.hidden = !f || sound; au.hidden = !sound;
+  if (!f) return;
+  leftoverUrl = URL.createObjectURL(new Blob([f.data], { type: sound ? 'audio/wav' : 'image/bmp' }));
+  (sound ? au : img).src = leftoverUrl;
+});
 $('s-hide').addEventListener('click', toggleClean);
 $('s-language').addEventListener('click', () => stopGame());
 $('s-erase').addEventListener('click', () => ask(T.erase, T.eraseAsk, [
@@ -734,7 +759,7 @@ async function choose(id) {
   if (language !== id) return;
   statusEl.textContent = T.starting;
   const sab = (n) => new SharedArrayBuffer(n);
-  ctrl = new Int32Array(sab(64 * 4));
+  ctrl = new Int32Array(sab(64 * 4)); $('d-monitor').checked = false;
   ring = new Int32Array(sab(RING * REC * 4));
   pictures = [0, 1, 2].map(() => new Uint32Array(sab(SW * SH * 4)));
   reading = 0; Atomics.store(ctrl, CTRL.SLOT, 1); needRedraw = true; frame32.fill(0xFF000000);
@@ -762,7 +787,7 @@ window.__perf = {
 window.__game = {
   pushInput, sendAim, log: gameLog, store, sinkState: () => (sink ? sink.state() : []),
   memory: () => { const r = (k) => get(CTRL.STATS + k); return { heapInUseKB: r(0), heapTopKB: r(1), pagesKB: r(2), headroomKB: r(3), fileCacheKB: r(4), dsoundKB: r(5), dsoundBuffers: r(6), heapHighWaterKB: r(7), wasmMemoryKB: r(8), page: sink ? sink.stats() : null }; },
-  state: () => ({ running, paused, clean, language, film: get(CTRL.FILM), level: get(CTRL.LEVEL), last: save.last, frame: get(CTRL.FRAME), css: { ...css }, pointer: { ...pointer }, input: lastInput, cursor: !!cursor, audio: { ...audioStats, context: actx ? actx.state : 'none', time: actx ? actx.currentTime : 0 } }),
+  state: () => ({ running, paused, clean, language, film: get(CTRL.FILM), films: get(CTRL.FILMS), level: get(CTRL.LEVEL), last: save.last, frame: get(CTRL.FRAME), css: { ...css }, pointer: { ...pointer }, input: lastInput, cursor: !!cursor, monitor: get(CTRL.MONITOR), man: [0, 1, 2, 3].map((k) => get(CTRL.PLAYER + k)), audio: { ...audioStats, context: actx ? actx.state : 'none', time: actx ? actx.currentTime : 0 } }),
 };
 
 syncControls();

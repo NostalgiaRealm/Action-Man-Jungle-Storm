@@ -9,6 +9,9 @@ export const CTRL = {
   PICTURES: 18, STEPS: 19,                             // pictures between steps, steps (measurements)
   STATS: 20,                                           // 20..28 memory, 30 idle ms, 31 all ms
   IDLE: 30, WALL: 31,
+  PLAYER: 34,                                          // 34, 35: Action Man's place in the level, 36: what he does (the number of the game's control object), 37: how often that changed (checks)
+  FILMS: 38,                                           // films begun (checks)
+  MONITOR: 33,                                         // 1 = the makers' monitor lines in a mission (-M)
 };
 export const RING = 256, REC = 6;
 export const SW = 640, SH = 480;

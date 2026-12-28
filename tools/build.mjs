@@ -9,6 +9,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
+import { readArchive } from './lib/rfh.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DISC = path.join(ROOT, 'original-game-decompiled/original/disc');
@@ -90,6 +91,17 @@ for (const l of LANGS) {
   fs.writeFileSync(path.join(OUT, `game/lang${l}.pack`), pack);
   manifest.languages[l] = { pack: `game/lang${l}.pack`, packSize: pack.length, files: archives(own) };
 }
+// Pictures and sounds the discs hold but the game never opens (tools/unused.py, docs/hidden-content.md): one pack that the
+// page reads only when the player opens the developer section. Its name follows its content.
+{ const head = [], parts = []; let at = 0;
+  for (const [a, names] of Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/unused-files.json'), 'utf8')))) {
+    const files = readArchive(path.join(DISC, 'GameData', a + '0001.rfh'));
+    for (const name of names) { if (!/\.(bmp|wav)$/i.test(name)) continue; const d = files.get(name)(); head.push([a, name, at, d.length]); parts.push(d); at += d.length; }
+  }
+  const h = Buffer.from(JSON.stringify(head)), n = Buffer.alloc(4); n.writeUInt32LE(h.length);
+  const pack = Buffer.concat([n, h, ...parts]), url = `disc/unused-${sha(pack).slice(0, 10)}.pack`, to = path.join(DIST, url);
+  if (!fs.existsSync(to)) fs.writeFileSync(to, pack);
+  keep.add(to); manifest.unused = { url, size: pack.length }; }
 manifest.sizes = Object.fromEntries([...GAME, 'film.wasm'].map((f) => [f, fs.statSync(path.join(OUT, 'game', f)).size]));
 fs.writeFileSync(path.join(OUT, 'game/files.json'), JSON.stringify(manifest));
 const prune = (dir) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) { prune(p); if (!fs.readdirSync(p).length) fs.rmdirSync(p); } else if (!keep.has(p)) fs.rmSync(p); } };
