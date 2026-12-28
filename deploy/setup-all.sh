@@ -2,7 +2,7 @@
 # Everything that needs root on the web server, in one go. Run it from the folder that deploy/stage-server.sh filled:
 #     sudo bash setup-all.sh
 # 1. the game folder and its nginx snippet  2. the site itself (site/, uploaded beforehand)  3. the preview tags
-# 4. the card on Ready to Play (card/, when it is there). Each step can be repeated; a failed nginx test is undone.
+# 4. the card on Ready to Play, when its files are in the website's import folder. Each step can be repeated; a failed nginx test is undone.
 set -euo pipefail
 cd "$(dirname "$0")"
 bash ./server-setup.sh
@@ -13,5 +13,6 @@ if [ -d site ]; then
   echo "OK: site copied to $dest"
 fi
 bash ./server-add-preview.sh
-if [ -d card ]; then bash card/apply.sh apply; fi
+card=/opt/nostalgiarealm-wp/import/maintenance/add-actionmanjunglestorm/apply.sh
+if [ -f "$card" ]; then bash "$card"; fi
 echo "Done."
