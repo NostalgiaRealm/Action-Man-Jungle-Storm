@@ -23,16 +23,16 @@ node tools/build.mjs
 # WINEPREFIX that would be Rick's ~/.wine (the distrobox's wine wrapper drops the environment).
 # deploy/build-bin/wine gives it a prefix of its own; ~/.wine must not change.
 export PATH="$PWD/deploy/build-bin:$PATH"
-wine_mtime() { stat -c %Y "$HOME/.wine/system.reg" 2>/dev/null || echo none; }
-wine0=$(wine_mtime)
+. tools/lib/home-wine.sh
 npx electron-builder --linux --x64 --publish never
+home_wine_start
 npx electron-builder --win --x64 --publish never
+home_wine_check
 # electron-builder refuses macOS output under a path with parentheses (this checkout's): build in a
 # temporary folder, then zip with the framework's symbolic links kept (tools/zip-mac.mjs)
 mac=$(mktemp -d); trap 'rm -rf "$mac"' EXIT
 npx electron-builder --mac --publish never -c.directories.output="$mac"
 node tools/zip-mac.mjs "$mac"
-[ "$(wine_mtime)" = "$wine0" ] || { echo "~/.wine changed during the Windows build" >&2; exit 1; }
 cp release/"$name"-win-x64.exe release/"$name"-win-x64.zip release/"$name"-linux-x86_64.AppImage release/"$name"-linux-x64.tar.gz "$out/"
 cp "$mac"/"$name"-mac-*.zip "$out/"
 # the source of the film decoder goes with the release (LGPL, tools/film-decoder/LICENSE-FFmpeg.txt)

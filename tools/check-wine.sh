@@ -21,11 +21,8 @@ W() { local pfx=$1; shift; H env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$HOM
 H sh -c 'test ! -e "/tmp/.X11-unix/X${1#:}" || exit 3; Xvfb "$1" -screen 0 1280x900x24 -nolisten tcp >/dev/null 2>&1 & echo $! > "$2"' _ "$disp" "$out/xvfb.pid" || { echo "display $disp is in use" >&2; exit 1; }
 trap 'H sh -c "kill \"\$(cat \"\$1\")\"" _ "$out/xvfb.pid" 2>/dev/null || true' EXIT
 sleep 2
-home_reg=$(stat -c %Y "$HOME/.wine/system.reg" 2>/dev/null || echo none)
-guard() { # the user's own prefix must stay untouched
-  local now; now=$(stat -c %Y "$HOME/.wine/system.reg" 2>/dev/null || echo none)
-  [ "$now" = "$home_reg" ] || { log "ABORT: ~/.wine/system.reg changed ($home_reg -> $now)"; exit 2; }
-}
+. "$(dirname "$0")/lib/home-wine.sh"; home_wine_start
+guard() { home_wine_check || { log "ABORT: ~/.wine changed"; exit 2; }; } # the user's own prefix must stay untouched
 fresh() { # prefix: create it and prove it exists before anything runs in it
   W "$1" wine wineboot -i >/dev/null 2>&1 || true; W "$1" wineserver -w 2>/dev/null || true
   [ -f "$1/system.reg" ] || { log "ABORT: prefix $1 was not created"; exit 2; }
@@ -89,5 +86,4 @@ run_case zip-third "$p2" "$out/portable/ActionManJungleStorm.exe"; stop_prefix "
 fi
 log "profiles: $(find "$out"/prefix-*/drive_c/users -maxdepth 4 -type d -name "Action Man Jungle Storm" 2>/dev/null | tr '\n' ' ')"
 guard
-log "~/.wine untouched (system.reg mtime $home_reg)"
 log "done: screenshots in $out"
