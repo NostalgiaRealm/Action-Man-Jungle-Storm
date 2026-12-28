@@ -103,6 +103,8 @@ const platform = {
   sleep: (ms) => advance(Math.max(ms, 1)),
   waitForInput: (ms) => advance(Math.max(0.5, Math.min(ms, nextEventTime() - vt))),
   idle: () => advance(1),
+  // --fps n: the page asks for n pictures a second (pictures between steps, source/host/smooth.js)
+  nextPicture: (max) => { const f = Number(opt('fps', 0)); if (!f) return false; const next = (Math.floor(vt * f / 1000 + 1e-6) + 1) * 1000 / f; if (next - vt > max) return false; advance(next - vt); return true; },
   wake: () => {},
   screen: { width: W, height: H, pixels, palette, markDirty: () => { dirtyCount++; }, present: () => { presents++; }, paletteChanged: () => { presents++; } },
   input: {
@@ -243,6 +245,22 @@ if (profile.length) {
     console.log(`[${(vt / 1000).toFixed(3)}] fn ${addr.toString(16)} args ${[1, 2, 3].map((k) => m.u32[(esp >> 2) + k].toString(16)).join(' ')} stack ${st.join(' ')}`);
   };
 } else if (trace.has('fn')) m.onTrace = (addr, esp, eax, ecx, edx) => console.log(`  trace ${addr.toString(16)} esp=${esp.toString(16)} eax=${eax.toString(16)} ecx=${ecx.toString(16)} edx=${edx.toString(16)} ret=${m.u32[esp >> 2].toString(16)} args=${[1, 2, 3, 4].map((k) => m.u32[(esp + k * 4) >> 2].toString(16)).join(',')}`);
+// --check-smooth 1: every step drawn again as it stands must equal the step's own picture, drawn at its start the previous one
+const smoothCheck = { steps: 0, end: 0, start: 0, worstEnd: [0, 0], worstStart: [0, 0] };
+if (opt('check-smooth', '')) {
+  let last = null;
+  host.smooth.onStep = () => {
+    const b = host.smooth.back(), w = m.u16.subarray(b.ptr >> 1, (b.ptr >> 1) + 640 * 480), now = w.slice();
+    const diff = (x) => { let n = 0; for (let k = 0; k < x.length; k++) if (x[k] !== w[k]) n++; return n; };
+    const save = (x, name) => { const rgba = new Uint8Array(640 * 480 * 4); for (let k = 0; k < x.length; k++) { const v = host.wide565[x[k]]; rgba[k * 4] = v >> 16; rgba[k * 4 + 1] = v >> 8; rgba[k * 4 + 2] = v; rgba[k * 4 + 3] = 255; } fs.writeFileSync(path.join(outDir, name + '.png'), png(640, 480, rgba)); };
+    host.smooth.draw(1);
+    smoothCheck.steps++;
+    let n = diff(now); if (n) smoothCheck.end++; if (n > smoothCheck.worstEnd[0]) { smoothCheck.worstEnd = [n, vt]; save(now, 'end-want'); save(w, 'end-got'); }
+    if (last && host.smooth.steps === last.at + 1) { host.smooth.draw(0); n = diff(last.now); if (n > 3000) smoothCheck.start++; if (n > smoothCheck.worstStart[0]) { smoothCheck.worstStart = [n, vt]; save(last.now, 'start-want'); save(w, 'start-got'); } }
+    w.set(now);
+    last = { now, at: host.smooth.steps };
+  };
+}
 const apiCounts = new Map();
 if (trace.has('count')) m.traceApi = (id) => apiCounts.set(m.thunkNames[id], (apiCounts.get(m.thunkNames[id]) || 0) + 1);
 
@@ -252,7 +270,11 @@ try {
   exit = game.run();
   console.log('game exited with code', exit);
 } catch (e) {
-  if (e instanceof Stop) console.log(`stopped after ${seconds} virtual seconds`);
+  if (e instanceof Stop) {
+    console.log(`stopped after ${seconds} virtual seconds`);
+    // --peek 452241,451d10: the bytes at these addresses at the end
+    for (const a of String(opt('peek', '')).split(',').filter(Boolean)) { const p = parseInt(a, 16); console.log(`${a}: ${[...m.u8.subarray(p, p + 16)].map((v) => v.toString(16).padStart(2, '0')).join(' ')}`); }
+  }
   else {
     console.log('ERROR: ' + (e && e.stack ? e.stack.split('\n').slice(0, 40).join('\n') : e));
     console.log('last indirect target g_a=' + (m.exports.g_a.value >>> 0).toString(16) + ' esp=' + (m.esp >>> 0).toString(16));
@@ -267,5 +289,7 @@ if (audioChunks.length && audioFmt) {
   hdr.write('data', 36); hdr.writeUInt32LE(data.length, 40);
   fs.writeFileSync(path.join(outDir, 'audio.wav'), Buffer.concat([hdr, data]));
 }
+if (smoothCheck.steps) console.log('smooth: ' + JSON.stringify(smoothCheck));
+console.log(`smooth: ${host.smooth.steps} steps, ${host.smooth.pictures} pictures between, ${host.smooth.direct} direct`);
 console.log(`wall ${(Date.now() - t0) / 1000}s, virtual ${(vt / 1000).toFixed(2)}s, presents ${presents}, audio ${stats.audioSubmits} buffers / ${stats.audioBytes} bytes, heap in use ${(host.heap.bytesInUse / 1048576).toFixed(1)} MB, missing libraries: ${[...host.missingLibraries].join(' ') || 'none'}`);
 if (apiCounts.size) console.log([...apiCounts].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, v]) => `${v} ${k}`).join('\n'));

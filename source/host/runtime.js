@@ -10,6 +10,7 @@ import { installWinmm } from './winmm.js';
 import { installEh } from './eh.js';
 import { installExtra } from './extra.js';
 import { installDsound } from './dsound.js';
+import { installSmooth } from './smooth.js';
 import { installDdraw } from './ddraw.js';
 import { installFilm, loadFilmDecoder } from './film.js';
 import { installGameApis } from './game.js';
@@ -89,6 +90,8 @@ export async function createGame({ wasm, meta, codeMap, film, platform, files, o
   installDdraw(m, host);
   installFilm(m, host, await loadFilmDecoder(film));
   installGameApis(m, host);
+  host.nextPicture = platform.nextPicture || (() => false);
+  installSmooth(m, host);
 
   const unbound = Object.values(meta.thunks).filter((n) => !m.bound.has(n));
   host.unbound = unbound;

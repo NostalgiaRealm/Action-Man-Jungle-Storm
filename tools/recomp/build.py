@@ -288,6 +288,9 @@ def ctx_math_pow2(ctx):
     return ctx.rt['pow2']
 
 
+# Functions of the level's drawing that source/host/smooth.js listens to; their own code stays and runs from there.
+HOOKS = {0x4107c0: 'step', 0x411b90: 'ground', 0x421f90: 'layer', 0x421850: 'tile', 0x42b5a0: 'sprite', 0x43a620: 'effects',
+         0x43a5e0: 'weather', 0x42eb60: 'hud', 0x43a6b0: 'show'}
 MODULES = [
     # id in original-game-decompiled/decompiled, file under original/disc, name, relocate?
     ('game__Jstorm.exe', 'Install/Jstorm.exe', 'JSTORM', False),
@@ -399,6 +402,8 @@ def build(args):
             continue
         rec.replacements[a] = {'hook': 'eh_%08x' % a, 'pop': None, 'keep_body': True, 'guarded': True}
     print('eh: %d guarded functions' % len(eh_guarded))
+    for a, name in HOOKS.items():
+        rec.replacements[a] = {'hook': 'sm_' + name, 'pop': None, 'keep_body': True}
     rec.analyse_fpu()
     rec.analyse_inputs()
     rec.analyse_outputs()

@@ -280,7 +280,7 @@ export function installKernel32(m, host) {
     return 0;
   });
   m.api(K + 'DuplicateHandle', 7, (sp, h, tp, out) => { if (out) p32(out, h); return 1; });
-  m.api(K + 'Sleep', 1, (ms) => { host.sleep(ms); return 0; });
+  m.api(K + 'Sleep', 1, (ms) => { if (ms) host.sleep(ms); else host.smooth.wait(); return 0; });
 
   // --- heap -------------------------------------------------------------------
   m.api(K + 'HeapCreate', 3, () => 1);
@@ -472,6 +472,7 @@ export function installKernel32(m, host) {
 
   // --- time ---------------------------------------------------------------------
   const msNow = () => host.nowMs() >>> 0;
+  host.qpc = () => Math.floor(host.nowMs() * 1000) >>> 0;
   m.api(K + 'QueryPerformanceFrequency', 1, (p) => { p32(p, 1000000); p32(p + 4, 0); return 1; });
   m.api(K + 'QueryPerformanceCounter', 1, (p) => {
     const t = Math.floor(host.nowMs() * 1000);

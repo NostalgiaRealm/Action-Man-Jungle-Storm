@@ -2,7 +2,6 @@
 // IDirectDrawSurface4 surfaces, a 640x480 16-bit (5-6-5) screen with one back buffer.
 // The method numbers in use come from running the game; a method it never calls stops with its name.
 // Surfaces live in the game's memory: the game draws its sprites into them itself.
-import { DISC_DRIVE } from './install.js';
 
 const S_OK = 0;
 const DDERR_NOTFOUND = 0x887600FF | 0;
@@ -47,6 +46,7 @@ export function installDdraw(m, host) {
     screen.markDirty(0, 0, screen.width, screen.height);
     screen.present();
   };
+  dd.showSurface = show;
   dd.show = () => { if (dd.primary) show(dd.primary); };
 
   const writeFormat = (p, f) => { p32(p, 32); p32(p + 4, f.flags); p32(p + 8, 0); p32(p + 12, f.bits); p32(p + 16, f.r); p32(p + 20, f.g); p32(p + 24, f.b); p32(p + 28, 0); };
@@ -88,7 +88,7 @@ export function installDdraw(m, host) {
       else for (let x = x0; x < x1; x++) { const v = u16[b + sl + (same ? x : Math.floor(x * sw / w))]; if (v !== key) u16[a + dl + x] = v; }
     }
   };
-  const touched = (s) => { if (s === dd.primary) show(s); };
+  const touched = (s) => { if (s === dd.primary && !dd.hold) { if (host.smooth) host.smooth.ready = false; show(s); } };
 
   m.defineInterface('IDirectDrawSurface4', slots(45, [
     [0x00, 'QueryInterface', 2, (self, iid, out) => { self.refs++; p32(out, self.addr); return S_OK; }],
