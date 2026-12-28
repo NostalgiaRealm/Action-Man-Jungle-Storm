@@ -71,7 +71,7 @@ export function installSmooth(m, host) {
       const w = img ? i32[(img + 0x5a0) >> 2] : 0, h = img ? Math.trunc(i32[(img + 0x5a4) >> 2] / (i32[(self + 0x4c) >> 2] || 1)) : 0;
       const p = { x: i32[(self + 0x34) >> 2], y: i32[(self + 0x38) >> 2], w, h, def: u32[(self + 0x18) >> 2] };
       pos.set(self, p);
-      items.push({ k: 'sprite', layer, self, args, p, from: prevPos.get(self), bytes: u8.slice(self, self + SPRITE_BYTES) });
+      items.push({ k: 'sprite', layer, self, args, p, from: st.link ? st.link(self, p) : prevPos.get(self), bytes: u8.slice(self, self + SPRITE_BYTES) });
     }
     return body();
   });
@@ -113,6 +113,19 @@ export function installSmooth(m, host) {
     }
     return Math.abs(best[0]) > FAR || Math.abs(best[1]) > FAR ? null : best;
   };
+  /** A new object (the flash of a gun) moves along with the object it appears on: the nearest one around its middle. */
+  const along = (it) => {
+    const mx = it.p.x + it.p.w / 2, my = it.p.y + it.p.h / 2;
+    let best = null, len = Infinity;
+    for (const o of items) {
+      if (o.k !== 'sprite' || o === it || o.layer !== it.layer || !o.from) continue;
+      const { x, y, w, h } = o.p;
+      if (mx < x || mx > x + w || my < y || my > y + h) continue;
+      const d = travel(o.p, o.from), q = Math.abs(x + w / 2 - mx) + Math.abs(y + h / 2 - my);
+      if (d && q < len) { len = q; best = d; }
+    }
+    return best;
+  };
   const cams = new Map();
   st.draw = (a) => {
     const r = 1 - a;
@@ -139,7 +152,8 @@ export function installSmooth(m, host) {
           continue;
         }
         const live = u8.slice(it.self, it.self + SPRITE_BYTES);
-        const d = travel(it.p, it.from);
+        if (it.d === undefined) it.d = it.from ? travel(it.p, it.from) : along(it);
+        const d = it.d;
         u8.set(it.bytes, it.self);
         if (d) { i32[(it.self + 0x34) >> 2] = it.p.x + Math.round(d[0] * r); i32[(it.self + 0x38) >> 2] = it.p.y + Math.round(d[1] * r); }
         m.call(hooks.sm_sprite.addr, args, it.self);

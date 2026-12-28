@@ -5,6 +5,7 @@
 //   node tools/run-headless.mjs [--seconds N] [--shots t1,t2,...] [--script file.json] [--trace api,msg,win,files,blt,audio,palette]
 //     --script: [{"t": ms, "type": "move|down|up|keydown|keyup", "x":..,"y":..,"vk":..}, ...]
 //     --out dir: where screenshots (PNG) and audio.wav go (default tools/out)
+import { watchFlicker } from './lib/flicker.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -299,6 +300,8 @@ if (opt('check-smooth', '')) {
     last = { now, at: host.smooth.steps };
   };
 }
+// --flicker right|wrong: tools/lib/flicker.js; the worst steps as three pictures in a row (before, halfway, after)
+const flicker = opt('flicker', '') ? watchFlicker(host, m, { wrong: opt('flicker') === 'wrong' }) : null;
 const apiCounts = new Map();
 if (trace.has('count')) m.traceApi = (id) => apiCounts.set(m.thunkNames[id], (apiCounts.get(m.thunkNames[id]) || 0) + 1);
 
@@ -327,6 +330,14 @@ if (audioChunks.length && audioFmt) {
   hdr.writeUInt16LE(audioFmt.channels, 22); hdr.writeUInt32LE(audioFmt.rate, 24); hdr.writeUInt32LE(audioFmt.rate * audioFmt.align, 28); hdr.writeUInt16LE(audioFmt.align, 32); hdr.writeUInt16LE(audioFmt.bits, 34);
   hdr.write('data', 36); hdr.writeUInt32LE(data.length, 40);
   fs.writeFileSync(path.join(outDir, 'audio.wav'), Buffer.concat([hdr, data]));
+}
+if (flicker) {
+  for (const [k, f] of flicker.worst.entries()) {
+    const rgba = new Uint8Array(1920 * 480 * 4);
+    f.pictures.forEach((x, n) => { for (let q = 0; q < x.length; q++) { const o = ((q / 640 | 0) * 1920 + n * 640 + q % 640) * 4, v = host.wide565[x[q]]; rgba[o] = v >> 16; rgba[o + 1] = v >> 8; rgba[o + 2] = v; rgba[o + 3] = 255; } });
+    fs.writeFileSync(path.join(outDir, `flicker-${k}.png`), png(1920, 480, rgba));
+  }
+  console.log('flicker: ' + JSON.stringify({ steps: flicker.steps, marked: flicker.marked, worst: flicker.worst.map((f) => [f.step, f.most, f.blocks.slice(0, 3)]) }));
 }
 if (smoothCheck.steps) console.log('smooth: ' + JSON.stringify(smoothCheck));
 console.log(`smooth: ${host.smooth.steps} steps, ${host.smooth.pictures} pictures between, ${host.smooth.direct} direct`);
