@@ -205,6 +205,11 @@ if (['alive', 'auto', 'down', 'finish'].some((k) => opt(k, '')) || args.includes
     n++;
   };
 }
+// --awards S: at S seconds win every mission through the game's own code (tools/check-awards.mjs)
+if (opt('awards', '')) {
+  const { checkAwards } = await import('./lib/awards.mjs'); const was = host.autosave; let done = false;
+  host.autosave = () => { was(); if (!done && vt >= Number(opt('awards')) * 1000) { done = true; checkAwards(m, (t) => console.log('[awards] ' + t)); } };
+}
 host.traceFiles = trace.has('files');
 host.traceMem = trace.has('mem');
 host.traceDebug = trace.has('debug');

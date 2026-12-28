@@ -292,6 +292,16 @@ def ctx_math_pow2(ctx):
 HOOKS = {0x4107c0: 'step', 0x411b90: 'ground', 0x421f90: 'layer', 0x421850: 'tile', 0x42b5a0: 'sprite', 0x43a620: 'effects',
          0x43a5e0: 'weather', 0x42eb60: 'hud', 0x43a6b0: 'show',
          0x419970: 'level', 0x436f50: 'walk', 0x40d6f0: 'cursor'}
+# Bugs of the original that the port repairs: (address, the original's bytes, the new bytes of the same length, why).
+PATCHES = [
+    (0x4196f6, '8b91e40200008b81e80200008bb1dc0200008d04508b91d802000003c6',      # and add eax,edx at 0x419713 below
+     '8d89d80200008b0103410403410803410c034110' + '90' * 7 + '33d2',
+     'medal of island 2 (FUN_004196b0): counted the emblems of Adv09 twice and never those of Adv08'),
+    (0x4192d0, '8db9bc010000', '8db9a8010000',
+     'stars of island 2 (FUN_004190a0): compared the letters of Adv09 twice and never those of Adv08'),
+    (0x419316, '8bd78b442414bef40a450025ff0000005f', '8d57148b442414bef40a45000fb6c0905f',
+     'the second comparison of the same function: Adv09 follows Adv08 by 20 bytes'),
+]
 MODULES = [
     # id in original-game-decompiled/decompiled, file under original/disc, name, relocate?
     ('game__Jstorm.exe', 'Install/Jstorm.exe', 'JSTORM', False),
@@ -326,6 +336,10 @@ def build(args):
     t0 = time.time()
     specs = [{'id': i, 'path': os.path.join(DEC, 'original/disc', p), 'name': n, 'relocate': r} for i, p, n, r in MODULES]
     img = Image(specs, first_dll_base=R.DLL_BASE)
+    for va, old, new, why in PATCHES:
+        old, new, at = bytes.fromhex(old), bytes.fromhex(new), va - img.base
+        assert len(old) == len(new) and img.mem[at:at + len(old)] == old, 'patch at %08x does not fit' % va
+        img.mem[at:at + len(old)] = new
     for m in img.modules:
         print('%-9s base %08x (preferred %08x) size %06x entry %08x exports %d sha256 %s' % (m['name'], m['base'], m['preferred'], m['size'], m['entry'], len(m['exports']), m['sha256'][:16]))
     if img.end > CODE_MAP or CODE_MAP + (img.end - MAP_LO) * 2 > HEAP_BASE:
