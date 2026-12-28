@@ -301,6 +301,8 @@ PATCHES = [
      'stars of island 2 (FUN_004190a0): compared the letters of Adv09 twice and never those of Adv08'),
     (0x419316, '8bd78b442414bef40a450025ff0000005f', '8d57148b442414bef40a45000fb6c0905f',
      'the second comparison of the same function: Adv09 follows Adv08 by 20 bytes'),
+    (0x43a83d, '48', '90', 'FUN_0043a6b0: the copy without page flipping left out the last row of the menus'),
+    (0x43a84d, '4f', '90', 'and the last column'),
 ]
 MODULES = [
     # id in original-game-decompiled/decompiled, file under original/disc, name, relocate?
