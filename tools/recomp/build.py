@@ -338,7 +338,7 @@ def build(args):
     t0 = time.time()
     specs = [{'id': i, 'path': os.path.join(DEC, 'original/disc', p), 'name': n, 'relocate': r} for i, p, n, r in MODULES]
     img = Image(specs, first_dll_base=R.DLL_BASE)
-    for va, old, new, why in PATCHES:
+    for va, old, new, why in [] if '--no-patches' in sys.argv else PATCHES:
         old, new, at = bytes.fromhex(old), bytes.fromhex(new), va - img.base
         assert len(old) == len(new) and img.mem[at:at + len(old)] == old, 'patch at %08x does not fit' % va
         img.mem[at:at + len(old)] = new
@@ -722,6 +722,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=os.path.join(ROOT, 'public', 'game'))
     ap.add_argument('--no-names', action='store_true')
+    ap.add_argument('--no-patches', action='store_true', help='the original code without the repairs in PATCHES (comparisons only)')
     ap.add_argument('--no-ret-store', action='store_true')
     ap.add_argument('--fpu-pc', type=int, default=53, choices=(24, 53))
     ap.add_argument('--trace', default='', help='comma-separated function addresses that call env.trace on entry')

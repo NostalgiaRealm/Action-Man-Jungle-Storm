@@ -1,0 +1,1801 @@
+{
+ "reference": "Jstorm.exe of the 2000 disc in Wine at 640×480 (tools/original), five languages",
+ "port": "the browser build in Playwright Chromium at 640×480 with the port's own buttons hidden (tools/screen-cases.mjs port)",
+ "gamma": 1,
+ "screens": [
+  {
+   "id": "title",
+   "source": "Jstorm.exe FUN_00429b70 (title screen)",
+   "how": "start the program and skip the two films",
+   "reference": "screens/original/title.png",
+   "port": "screens/port/title.png",
+   "ignore": [
+    {
+     "box": [
+      314,
+      234,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      150,
+      640,
+      88
+     ],
+     "why": "the clouds drift"
+    },
+    {
+     "box": [
+      0,
+      238,
+      120,
+      20
+     ],
+     "why": "the clouds drift"
+    },
+    {
+     "box": [
+      40,
+      395,
+      55,
+      75
+     ],
+     "why": "the arrow blinks"
+    }
+   ]
+  },
+  {
+   "id": "hq",
+   "source": "Jstorm.exe headquarters, archive Console",
+   "how": "click the arrow on the title screen",
+   "reference": "screens/original/hq.png",
+   "port": "screens/port/hq.png",
+   "ignore": [
+    {
+     "box": [
+      34,
+      419,
+      88,
+      61
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      95,
+      128,
+      80,
+      85
+     ],
+     "why": "Action Man breathes and looks around"
+    },
+    {
+     "box": [
+      276,
+      245,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    },
+    {
+     "box": [
+      442,
+      277,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    }
+   ]
+  },
+  {
+   "id": "medals",
+   "source": "Jstorm.exe FUN_0041cb90 (medal hall)",
+   "how": "click the cabinet with the medals in the headquarters",
+   "reference": "screens/original/medals.png",
+   "port": "screens/port/medals.png",
+   "ignore": [
+    {
+     "box": [
+      194,
+      294,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "comic-1",
+   "source": "Jstorm.exe comic pages, archive Score",
+   "how": "click an island in the medal hall and turn the page",
+   "reference": "screens/original/comic-1.png",
+   "port": "screens/port/comic-1.png",
+   "ignore": [
+    {
+     "box": [
+      554,
+      89,
+      86,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "comic-2",
+   "source": "Jstorm.exe comic pages, archive Score",
+   "how": "click an island in the medal hall and turn the page",
+   "reference": "screens/original/comic-2.png",
+   "port": "screens/port/comic-2.png",
+   "ignore": [
+    {
+     "box": [
+      604,
+      459,
+      36,
+      21
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "comic-3",
+   "source": "Jstorm.exe comic pages, archive Score",
+   "how": "click an island in the medal hall and turn the page",
+   "reference": "screens/original/comic-3.png",
+   "port": "screens/port/comic-3.png",
+   "ignore": [
+    {
+     "box": [
+      604,
+      459,
+      36,
+      21
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "quit",
+   "source": "Jstorm.exe FUN_00427ff0 (question)",
+   "how": "click the floor hatch in the headquarters",
+   "reference": "screens/original/quit.png",
+   "port": "screens/port/quit.png",
+   "ignore": [
+    {
+     "box": [
+      340,
+      327,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    }
+   ]
+  },
+  {
+   "id": "computer",
+   "source": "Jstorm.exe FUN_0040b580, FUN_0040b780 (computer)",
+   "how": "click the monitor in the headquarters, then its icons",
+   "reference": "screens/original/computer.png",
+   "port": "screens/port/computer.png",
+   "ignore": [
+    {
+     "box": [
+      114,
+      103,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      10,
+      10,
+      130,
+      45
+     ],
+     "why": "the clock"
+    },
+    {
+     "box": [
+      550,
+      172,
+      90,
+      66
+     ],
+     "why": "the printer: crossed out in the original because Wine has no printer here"
+    }
+   ]
+  },
+  {
+   "id": "computer-bar",
+   "source": "Jstorm.exe FUN_0040b580, FUN_0040b780 (computer)",
+   "how": "click the monitor in the headquarters, then its icons",
+   "reference": "screens/original/computer-bar.png",
+   "port": "screens/port/computer-bar.png",
+   "ignore": [
+    {
+     "box": [
+      581,
+      54,
+      59,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      10,
+      10,
+      130,
+      45
+     ],
+     "why": "the clock"
+    },
+    {
+     "box": [
+      550,
+      172,
+      90,
+      66
+     ],
+     "why": "the printer: crossed out in the original because Wine has no printer here"
+    }
+   ]
+  },
+  {
+   "id": "computer-printer",
+   "source": "Jstorm.exe FUN_0040b580, FUN_0040b780 (computer)",
+   "how": "click the monitor in the headquarters, then its icons",
+   "reference": "screens/original/computer-printer.png",
+   "port": "screens/port/computer-printer.png",
+   "ignore": [
+    {
+     "box": [
+      581,
+      199,
+      59,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      10,
+      10,
+      130,
+      45
+     ],
+     "why": "the clock"
+    },
+    {
+     "box": [
+      550,
+      172,
+      90,
+      66
+     ],
+     "why": "the printer: crossed out in the original because Wine has no printer here"
+    }
+   ]
+  },
+  {
+   "id": "erase",
+   "source": "Jstorm.exe FUN_0040b580, FUN_0040b780 (computer)",
+   "how": "click the monitor in the headquarters, then its icons",
+   "reference": "screens/original/erase.png",
+   "port": "screens/port/erase.png",
+   "ignore": [
+    {
+     "box": [
+      584,
+      324,
+      56,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      10,
+      10,
+      130,
+      45
+     ],
+     "why": "the clock"
+    },
+    {
+     "box": [
+      550,
+      172,
+      90,
+      66
+     ],
+     "why": "the printer: crossed out in the original because Wine has no printer here"
+    }
+   ]
+  },
+  {
+   "id": "range",
+   "source": "Jstorm.exe FUN_0040c7c0 (shooting range), archive Range",
+   "how": "click the range door in the headquarters and choose a range",
+   "reference": "screens/original/range.png",
+   "port": "screens/port/range.png",
+   "ignore": [
+    {
+     "box": [
+      249,
+      119,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    }
+   ]
+  },
+  {
+   "id": "range-1",
+   "source": "Jstorm.exe FUN_0040c7c0 (shooting range), archive Range",
+   "how": "click the range door in the headquarters and choose a range",
+   "reference": "screens/original/range-1.png",
+   "port": "screens/port/range-1.png",
+   "ignore": [
+    {
+     "box": [
+      570,
+      89,
+      70,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    }
+   ]
+  },
+  {
+   "id": "range-1-question",
+   "source": "Jstorm.exe FUN_00427ff0 over a shooting range",
+   "how": "Escape in a shooting range",
+   "reference": "screens/original/range-1-question.png",
+   "port": "screens/port/range-1-question.png",
+   "ignore": [
+    {
+     "box": [
+      570,
+      89,
+      70,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      316,
+      180,
+      74,
+      76
+     ],
+     "why": "the cursor"
+    },
+    {
+     "box": [
+      580,
+      80,
+      60,
+      90
+     ],
+     "why": "the cursor stands where the range's sight was, which moves by steps of the mouse"
+    }
+   ]
+  },
+  {
+   "id": "range-2",
+   "source": "Jstorm.exe FUN_0040c7c0 (shooting range), archive Range",
+   "how": "click the range door in the headquarters and choose a range",
+   "reference": "screens/original/range-2.png",
+   "port": "screens/port/range-2.png",
+   "ignore": [
+    {
+     "box": [
+      570,
+      184,
+      70,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    }
+   ]
+  },
+  {
+   "id": "range-2-question",
+   "source": "Jstorm.exe FUN_00427ff0 over a shooting range",
+   "how": "Escape in a shooting range",
+   "reference": "screens/original/range-2-question.png",
+   "port": "screens/port/range-2-question.png",
+   "ignore": [
+    {
+     "box": [
+      570,
+      184,
+      70,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      316,
+      180,
+      74,
+      76
+     ],
+     "why": "the cursor"
+    },
+    {
+     "box": [
+      580,
+      80,
+      60,
+      90
+     ],
+     "why": "the cursor stands where the range's sight was, which moves by steps of the mouse"
+    }
+   ]
+  },
+  {
+   "id": "range-3",
+   "source": "Jstorm.exe FUN_0040c7c0 (shooting range), archive Range",
+   "how": "click the range door in the headquarters and choose a range",
+   "reference": "screens/original/range-3.png",
+   "port": "screens/port/range-3.png",
+   "ignore": [
+    {
+     "box": [
+      570,
+      279,
+      70,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    }
+   ]
+  },
+  {
+   "id": "range-3-question",
+   "source": "Jstorm.exe FUN_00427ff0 over a shooting range",
+   "how": "Escape in a shooting range",
+   "reference": "screens/original/range-3-question.png",
+   "port": "screens/port/range-3-question.png",
+   "ignore": [
+    {
+     "box": [
+      570,
+      279,
+      70,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      316,
+      180,
+      74,
+      76
+     ],
+     "why": "the cursor"
+    },
+    {
+     "box": [
+      580,
+      80,
+      60,
+      90
+     ],
+     "why": "the cursor stands where the range's sight was, which moves by steps of the mouse"
+    }
+   ]
+  },
+  {
+   "id": "credits",
+   "source": "Jstorm.exe archive Credit",
+   "how": "click the credits plate in the headquarters",
+   "reference": "screens/original/credits.png",
+   "port": "screens/port/credits.png",
+   "ignore": [
+    {
+     "box": [
+      417,
+      399,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    }
+   ],
+   "difference": "the letters: Windows smooths them on the pink that the game then leaves out, so the original in Wine shows pink edges; the port draws them without smoothing in the game's own orange"
+  },
+  {
+   "id": "hq-finished",
+   "source": "Jstorm.exe headquarters, archive Console",
+   "how": "click the arrow on the title screen",
+   "reference": "screens/original/hq-finished.png",
+   "port": "screens/port/hq-finished.png",
+   "ignore": [
+    {
+     "box": [
+      34,
+      419,
+      88,
+      61
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      95,
+      128,
+      80,
+      85
+     ],
+     "why": "Action Man breathes and looks around"
+    },
+    {
+     "box": [
+      276,
+      245,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    },
+    {
+     "box": [
+      442,
+      277,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    }
+   ]
+  },
+  {
+   "id": "medals-finished",
+   "source": "Jstorm.exe FUN_0041cb90 (medal hall)",
+   "how": "click the cabinet with the medals in the headquarters",
+   "reference": "screens/original/medals-finished.png",
+   "port": "screens/port/medals-finished.png",
+   "ignore": [
+    {
+     "box": [
+      194,
+      294,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "comic-finished",
+   "source": "Jstorm.exe comic pages, archive Score",
+   "how": "click an island in the medal hall and turn the page",
+   "reference": "screens/original/comic-finished.png",
+   "port": "screens/port/comic-finished.png",
+   "ignore": [
+    {
+     "box": [
+      554,
+      374,
+      86,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "comic-finished-2",
+   "source": "Jstorm.exe comic pages, archive Score",
+   "how": "click an island in the medal hall and turn the page",
+   "reference": "screens/original/comic-finished-2.png",
+   "port": "screens/port/comic-finished-2.png",
+   "ignore": [
+    {
+     "box": [
+      604,
+      459,
+      36,
+      21
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "mission-question",
+   "source": "Jstorm.exe FUN_00427ff0 over a mission",
+   "how": "Escape in a mission",
+   "reference": "screens/original/mission-question.png",
+   "port": "screens/port/mission-question.png",
+   "ignore": [
+    {
+     "box": [
+      314,
+      234,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      316,
+      235,
+      76,
+      74
+     ],
+     "why": "the cursor stands where the sight was"
+    },
+    {
+     "box": [
+      380,
+      325,
+      80,
+      76
+     ],
+     "why": "the cursor stands where the sight was"
+    },
+    {
+     "box": [
+      70,
+      0,
+      128,
+      140
+     ],
+     "why": "sights at random places"
+    },
+    {
+     "box": [
+      215,
+      0,
+      80,
+      72
+     ],
+     "why": "a sight at a random place"
+    },
+    {
+     "box": [
+      355,
+      0,
+      90,
+      130
+     ],
+     "why": "an enemy that moves"
+    },
+    {
+     "box": [
+      455,
+      0,
+      85,
+      58
+     ],
+     "why": "a sight at a random place"
+    },
+    {
+     "box": [
+      0,
+      408,
+      110,
+      72
+     ],
+     "why": "the little screen changes between radar and face"
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "source": "Jstorm.exe FUN_00425040, FUN_004263a0 (result screen)",
+   "how": "play a mission to its end",
+   "reference": "screens/original/result.png",
+   "port": "screens/port/result.png",
+   "ignore": [
+    {
+     "box": [
+      314,
+      234,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      150,
+      0,
+      170,
+      34
+     ],
+     "why": "the strength that was left after the mission"
+    },
+    {
+     "box": [
+      312,
+      0,
+      70,
+      72
+     ],
+     "why": "the cursor stands where the sight was"
+    },
+    {
+     "box": [
+      138,
+      162,
+      64,
+      40
+     ],
+     "why": "the points of the mission"
+    },
+    {
+     "box": [
+      138,
+      400,
+      32,
+      32
+     ],
+     "why": "the points as a column"
+    },
+    {
+     "box": [
+      40,
+      240,
+      60,
+      64
+     ],
+     "why": "the arrow blinks"
+    }
+   ]
+  },
+  {
+   "id": "title-nl",
+   "source": "Jstorm.exe FUN_00429b70 (title screen)",
+   "how": "start the program and skip the two films",
+   "reference": "screens/original/title-nl.png",
+   "port": "screens/port/title-nl.png",
+   "ignore": [
+    {
+     "box": [
+      314,
+      234,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      150,
+      640,
+      88
+     ],
+     "why": "the clouds drift"
+    },
+    {
+     "box": [
+      0,
+      238,
+      120,
+      20
+     ],
+     "why": "the clouds drift"
+    },
+    {
+     "box": [
+      40,
+      395,
+      55,
+      75
+     ],
+     "why": "the arrow blinks"
+    }
+   ]
+  },
+  {
+   "id": "hq-nl",
+   "source": "Jstorm.exe headquarters, archive Console",
+   "how": "click the arrow on the title screen",
+   "reference": "screens/original/hq-nl.png",
+   "port": "screens/port/hq-nl.png",
+   "ignore": [
+    {
+     "box": [
+      34,
+      419,
+      88,
+      61
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      95,
+      128,
+      80,
+      85
+     ],
+     "why": "Action Man breathes and looks around"
+    },
+    {
+     "box": [
+      276,
+      245,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    },
+    {
+     "box": [
+      442,
+      277,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    }
+   ]
+  },
+  {
+   "id": "medals-nl",
+   "source": "Jstorm.exe FUN_0041cb90 (medal hall)",
+   "how": "click the cabinet with the medals in the headquarters",
+   "reference": "screens/original/medals-nl.png",
+   "port": "screens/port/medals-nl.png",
+   "ignore": [
+    {
+     "box": [
+      194,
+      294,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "comic-nl",
+   "source": "Jstorm.exe comic pages, archive Score",
+   "how": "click an island in the medal hall and turn the page",
+   "reference": "screens/original/comic-nl.png",
+   "port": "screens/port/comic-nl.png",
+   "ignore": [
+    {
+     "box": [
+      554,
+      89,
+      86,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "credits-nl",
+   "source": "Jstorm.exe archive Credit",
+   "how": "click the credits plate in the headquarters",
+   "reference": "screens/original/credits-nl.png",
+   "port": "screens/port/credits-nl.png",
+   "ignore": [
+    {
+     "box": [
+      417,
+      399,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    }
+   ],
+   "difference": "the letters: Windows smooths them on the pink that the game then leaves out, so the original in Wine shows pink edges; the port draws them without smoothing in the game's own orange"
+  },
+  {
+   "id": "title-fr",
+   "source": "Jstorm.exe FUN_00429b70 (title screen)",
+   "how": "start the program and skip the two films",
+   "reference": "screens/original/title-fr.png",
+   "port": "screens/port/title-fr.png",
+   "ignore": [
+    {
+     "box": [
+      314,
+      234,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      150,
+      640,
+      88
+     ],
+     "why": "the clouds drift"
+    },
+    {
+     "box": [
+      0,
+      238,
+      120,
+      20
+     ],
+     "why": "the clouds drift"
+    },
+    {
+     "box": [
+      40,
+      395,
+      55,
+      75
+     ],
+     "why": "the arrow blinks"
+    }
+   ]
+  },
+  {
+   "id": "hq-fr",
+   "source": "Jstorm.exe headquarters, archive Console",
+   "how": "click the arrow on the title screen",
+   "reference": "screens/original/hq-fr.png",
+   "port": "screens/port/hq-fr.png",
+   "ignore": [
+    {
+     "box": [
+      34,
+      419,
+      88,
+      61
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      95,
+      128,
+      80,
+      85
+     ],
+     "why": "Action Man breathes and looks around"
+    },
+    {
+     "box": [
+      276,
+      245,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    },
+    {
+     "box": [
+      442,
+      277,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    }
+   ]
+  },
+  {
+   "id": "medals-fr",
+   "source": "Jstorm.exe FUN_0041cb90 (medal hall)",
+   "how": "click the cabinet with the medals in the headquarters",
+   "reference": "screens/original/medals-fr.png",
+   "port": "screens/port/medals-fr.png",
+   "ignore": [
+    {
+     "box": [
+      194,
+      294,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "comic-fr",
+   "source": "Jstorm.exe comic pages, archive Score",
+   "how": "click an island in the medal hall and turn the page",
+   "reference": "screens/original/comic-fr.png",
+   "port": "screens/port/comic-fr.png",
+   "ignore": [
+    {
+     "box": [
+      554,
+      89,
+      86,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "credits-fr",
+   "source": "Jstorm.exe archive Credit",
+   "how": "click the credits plate in the headquarters",
+   "reference": "screens/original/credits-fr.png",
+   "port": "screens/port/credits-fr.png",
+   "ignore": [
+    {
+     "box": [
+      417,
+      399,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    }
+   ],
+   "difference": "the letters: Windows smooths them on the pink that the game then leaves out, so the original in Wine shows pink edges; the port draws them without smoothing in the game's own orange"
+  },
+  {
+   "id": "title-it",
+   "source": "Jstorm.exe FUN_00429b70 (title screen)",
+   "how": "start the program and skip the two films",
+   "reference": "screens/original/title-it.png",
+   "port": "screens/port/title-it.png",
+   "ignore": [
+    {
+     "box": [
+      314,
+      234,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      150,
+      640,
+      88
+     ],
+     "why": "the clouds drift"
+    },
+    {
+     "box": [
+      0,
+      238,
+      120,
+      20
+     ],
+     "why": "the clouds drift"
+    },
+    {
+     "box": [
+      40,
+      395,
+      55,
+      75
+     ],
+     "why": "the arrow blinks"
+    }
+   ]
+  },
+  {
+   "id": "hq-it",
+   "source": "Jstorm.exe headquarters, archive Console",
+   "how": "click the arrow on the title screen",
+   "reference": "screens/original/hq-it.png",
+   "port": "screens/port/hq-it.png",
+   "ignore": [
+    {
+     "box": [
+      34,
+      419,
+      88,
+      61
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      95,
+      128,
+      80,
+      85
+     ],
+     "why": "Action Man breathes and looks around"
+    },
+    {
+     "box": [
+      276,
+      245,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    },
+    {
+     "box": [
+      442,
+      277,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    }
+   ]
+  },
+  {
+   "id": "medals-it",
+   "source": "Jstorm.exe FUN_0041cb90 (medal hall)",
+   "how": "click the cabinet with the medals in the headquarters",
+   "reference": "screens/original/medals-it.png",
+   "port": "screens/port/medals-it.png",
+   "ignore": [
+    {
+     "box": [
+      194,
+      294,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "comic-it",
+   "source": "Jstorm.exe comic pages, archive Score",
+   "how": "click an island in the medal hall and turn the page",
+   "reference": "screens/original/comic-it.png",
+   "port": "screens/port/comic-it.png",
+   "ignore": [
+    {
+     "box": [
+      554,
+      89,
+      86,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "credits-it",
+   "source": "Jstorm.exe archive Credit",
+   "how": "click the credits plate in the headquarters",
+   "reference": "screens/original/credits-it.png",
+   "port": "screens/port/credits-it.png",
+   "ignore": [
+    {
+     "box": [
+      417,
+      399,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    }
+   ],
+   "difference": "the letters: Windows smooths them on the pink that the game then leaves out, so the original in Wine shows pink edges; the port draws them without smoothing in the game's own orange"
+  },
+  {
+   "id": "title-es",
+   "source": "Jstorm.exe FUN_00429b70 (title screen)",
+   "how": "start the program and skip the two films",
+   "reference": "screens/original/title-es.png",
+   "port": "screens/port/title-es.png",
+   "ignore": [
+    {
+     "box": [
+      314,
+      234,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      150,
+      640,
+      88
+     ],
+     "why": "the clouds drift"
+    },
+    {
+     "box": [
+      0,
+      238,
+      120,
+      20
+     ],
+     "why": "the clouds drift"
+    },
+    {
+     "box": [
+      40,
+      395,
+      55,
+      75
+     ],
+     "why": "the arrow blinks"
+    }
+   ]
+  },
+  {
+   "id": "hq-es",
+   "source": "Jstorm.exe headquarters, archive Console",
+   "how": "click the arrow on the title screen",
+   "reference": "screens/original/hq-es.png",
+   "port": "screens/port/hq-es.png",
+   "ignore": [
+    {
+     "box": [
+      34,
+      419,
+      88,
+      61
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      95,
+      128,
+      80,
+      85
+     ],
+     "why": "Action Man breathes and looks around"
+    },
+    {
+     "box": [
+      276,
+      245,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    },
+    {
+     "box": [
+      442,
+      277,
+      26,
+      26
+     ],
+     "why": "a turning beacon"
+    }
+   ]
+  },
+  {
+   "id": "medals-es",
+   "source": "Jstorm.exe FUN_0041cb90 (medal hall)",
+   "how": "click the cabinet with the medals in the headquarters",
+   "reference": "screens/original/medals-es.png",
+   "port": "screens/port/medals-es.png",
+   "ignore": [
+    {
+     "box": [
+      194,
+      294,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "comic-es",
+   "source": "Jstorm.exe comic pages, archive Score",
+   "how": "click an island in the medal hall and turn the page",
+   "reference": "screens/original/comic-es.png",
+   "port": "screens/port/comic-es.png",
+   "ignore": [
+    {
+     "box": [
+      554,
+      89,
+      86,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    },
+    {
+     "box": [
+      0,
+      238,
+      110,
+      100
+     ],
+     "why": "the print button: Wine has no printer here, so the original leaves it out"
+    },
+    {
+     "box": [
+      16,
+      380,
+      16,
+      20
+     ],
+     "why": "the same button in the small picture of the medal hall"
+    }
+   ]
+  },
+  {
+   "id": "credits-es",
+   "source": "Jstorm.exe archive Credit",
+   "how": "click the credits plate in the headquarters",
+   "reference": "screens/original/credits-es.png",
+   "port": "screens/port/credits-es.png",
+   "ignore": [
+    {
+     "box": [
+      417,
+      399,
+      88,
+      76
+     ],
+     "why": "the cursor, which turns all the time"
+    }
+   ],
+   "difference": "the letters: Windows smooths them on the pink that the game then leaves out, so the original in Wine shows pink edges; the port draws them without smoothing in the game's own orange"
+  }
+ ],
+ "replaced": [
+  {
+   "original": "GDI32 TextOutA, DrawTextA and the Windows font mapper",
+   "port": "source/web/worker.js (text), source/host/gdi32.js",
+   "screens": [
+    "computer",
+    "credits",
+    "credits-nl",
+    "credits-fr",
+    "credits-it",
+    "credits-es"
+   ]
+  },
+  {
+   "original": "DirectDraw Blt, BltFast, Lock",
+   "port": "source/host/ddraw.js",
+   "screens": [
+    "hq",
+    "medals",
+    "range",
+    "range-1",
+    "range-1-question",
+    "range-2",
+    "range-2-question",
+    "range-3",
+    "range-3-question",
+    "hq-finished",
+    "medals-finished",
+    "hq-nl",
+    "medals-nl",
+    "hq-fr",
+    "medals-fr",
+    "hq-it",
+    "medals-it",
+    "hq-es",
+    "medals-es"
+   ]
+  }
+ ],
+ "behavior": [
+  {
+   "id": "new-save",
+   "source": "FUN_00418a70, FUN_00418b90 (Score.mystery)",
+   "how": "a new player closes the game without playing; every number of the file it writes",
+   "reference": "behavior/original/new-save.json",
+   "port": "behavior/port/new-save.json"
+  },
+  {
+   "id": "every-win",
+   "source": "FUN_00418ca0, FUN_004196b0, FUN_004190a0",
+   "how": "win all missions in order through the game's own code in every language",
+   "reference": "behavior/original/every-win.json",
+   "port": "behavior/port/every-win.json",
+   "evidence": "the original's own functions, recompiled without the port's repairs (tools/check-awards.mjs)",
+   "difference": "the original counts the prizes of mission Adv09 twice and never those of Adv08, so a star won there does not appear in the medal hall; the port counts both"
+  },
+  {
+   "id": "sounds",
+   "source": "FUN_0040f530 (play a sound)",
+   "how": "the sounds that start on the title screen, in the headquarters and in its rooms",
+   "reference": "behavior/original/sounds.json",
+   "port": "behavior/port/sounds.json",
+   "evidence": "the sound numbers come from the game's own data tables, which the port runs unchanged; the names were read from the calls"
+  }
+ ],
+ "cases": {
+  "first-start": [
+   "title",
+   "hq"
+  ],
+  "every-menu": [
+   "hq",
+   "medals",
+   "comic-1",
+   "comic-2",
+   "comic-3",
+   "computer",
+   "computer-bar",
+   "computer-printer",
+   "range",
+   "range-1",
+   "range-1-question",
+   "range-2",
+   "range-2-question",
+   "range-3",
+   "range-3-question",
+   "credits",
+   "hq-finished",
+   "medals-finished",
+   "comic-finished",
+   "comic-finished-2",
+   "hq-nl",
+   "medals-nl",
+   "comic-nl",
+   "credits-nl",
+   "hq-fr",
+   "medals-fr",
+   "comic-fr",
+   "credits-fr",
+   "hq-it",
+   "medals-it",
+   "comic-it",
+   "credits-it",
+   "hq-es",
+   "medals-es",
+   "comic-es",
+   "credits-es"
+  ],
+  "settings": [
+   "computer",
+   "computer-bar",
+   "computer-printer",
+   "erase"
+  ],
+  "in-game-menu": [
+   "range-1-question",
+   "range-2-question",
+   "range-3-question",
+   "mission-question"
+  ],
+  "quit": [
+   "quit"
+  ],
+  "failure": {
+   "none": "nothing can be lost: at strength 0 Action Man falls, gets up with full strength and goes on (FUN_0042b480)"
+  },
+  "result": [
+   "result"
+  ],
+  "finished-game": [
+   "hq-finished",
+   "medals-finished",
+   "comic-finished",
+   "comic-finished-2"
+  ],
+  "reward": [
+   "hq-finished",
+   "medals-finished",
+   "comic-finished",
+   "comic-finished-2"
+  ],
+  "full-list": {
+   "none": "the game has no lists; the comic pages turn one by one"
+  },
+  "longest-text": {
+   "none": "the player never types; the only text is the credits, compared in five languages"
+  },
+  "control-states": [
+   "computer-bar",
+   "computer-printer",
+   "medals",
+   "medals-finished"
+  ],
+  "new-save": [
+   "new-save"
+  ],
+  "player-name": {
+   "none": "the game never asks for a name or shows one"
+  },
+  "sounds": [
+   "sounds"
+  ],
+  "given-once": {
+   "none": "the game keeps the best result of a mission and gives nothing that adds up (FUN_00418ca0)"
+  },
+  "every-win": [
+   "every-win"
+  ],
+  "shop-and-locks": {
+   "none": "nothing is bought; the missions open one after the other (new-save, every-win)"
+  },
+  "old-save": {
+   "none": "this is the first release of the port"
+  },
+  "unused-files": {
+   "none": "the original program runs recompiled and opens every file itself; files it never opens are in docs/hidden-content.md"
+  }
+ }
+}
