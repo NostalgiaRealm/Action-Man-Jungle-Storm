@@ -23,7 +23,7 @@ dist/
 | `application/wasm`, `application/json`, `text/javascript`, `text/css` | browsers refuse other types for modules |
 | `Cache-Control: no-cache` on `index.html` | the page names the release. `v/<version>/` and `disc/` may be cached for a long time |
 
-Use gzip for scripts, JSON and the module and the packs (`jstorm.wasm` 1.85 MB becomes about 0.7 MB), with `Vary: Accept-Encoding`. Leave it off for `disc/`, which is read by ranges.
+Use gzip for scripts, JSON and the module and the packs (`jstorm.wasm` 1.85 MB becomes 0.33 MB), with `Vary: Accept-Encoding`. Leave it off for `disc/`, which is read by ranges.
 
 ## Your own copy
 

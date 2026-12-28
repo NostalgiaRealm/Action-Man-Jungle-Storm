@@ -35,8 +35,13 @@ node tools/zip-mac.mjs "$mac"
 [ "$(wine_mtime)" = "$wine0" ] || { echo "~/.wine changed during the Windows build" >&2; exit 1; }
 cp release/"$name"-win-x64.exe release/"$name"-win-x64.zip release/"$name"-linux-x86_64.AppImage release/"$name"-linux-x64.tar.gz "$out/"
 cp "$mac"/"$name"-mac-*.zip "$out/"
+# the source of the film decoder goes with the release (LGPL, tools/film-decoder/LICENSE-FFmpeg.txt)
+ff=work/ffmpeg/ffmpeg-7.1.1.tar.xz
+[ -f "$ff" ] || { mkdir -p work/ffmpeg; curl -fsSLo "$ff" https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz; }
+echo "733984395e0dbbe5c046abda2dc49a5544e7e0e1e2366bba849222ae9e3a03b1  $ff" | sha256sum -c -
+cp "$ff" "$out/$name-ffmpeg-7.1.1-source.tar.xz"
 cp CHANGELOG.md "$out/CHANGELOG-$v.md"
 w="dist/v/$v/game/jstorm.wasm"
-node -e "const fs=require('fs'),c=require('crypto');const h=(p)=>c.createHash('sha256').update(fs.readFileSync(p)).digest('hex');console.log(JSON.stringify({version:'$v',tag:'$tag',commit:'$(git rev-parse HEAD)',built:new Date().toISOString(),node:process.version,electron:require('electron/package.json').version,wasm:{file:'v/$v/game/jstorm.wasm',sha256:h('$w'),bytes:fs.statSync('$w').size},projector:h('original-game-decompiled/original/disc/Jstorm.exe'),signed:false},null,1))" > "$out/BUILD-INFO-$v.json"
-(cd "$out" && sha256sum -- *.zip *.exe *.AppImage *.tar.gz *.md *.json > SHA256SUMS.txt)
+node -e "const fs=require('fs'),c=require('crypto');const h=(p)=>c.createHash('sha256').update(fs.readFileSync(p)).digest('hex');console.log(JSON.stringify({version:'$v',tag:'$tag',commit:'$(git rev-parse HEAD)',built:new Date().toISOString(),node:process.version,electron:require('electron/package.json').version,wasm:{file:'v/$v/game/jstorm.wasm',sha256:h('$w'),bytes:fs.statSync('$w').size},projector:h('original-game-decompiled/original/disc/Install/Jstorm.exe'),signed:false},null,1))" > "$out/BUILD-INFO-$v.json"
+(cd "$out" && sha256sum -- *.zip *.exe *.AppImage *.tar.gz *.tar.xz *.md *.json > SHA256SUMS.txt)
 ls -la "$out"; cat "$out/SHA256SUMS.txt"
