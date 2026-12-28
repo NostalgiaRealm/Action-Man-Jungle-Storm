@@ -82,7 +82,7 @@ MAP_LO = THUNK_BASE
 DLL_BASE = 0x00600000         # first relocated plug-in
 CODE_MAP = 0x00A00000         # u16 table index per byte of code address, from MAP_LO to the end of the last module
 HEAP_BASE = 0x01800000
-MEM_PAGES = 1280              # 80 MB: the highest-load scene (GM01) uses ~24 MB (docs/validation.md)
+MEM_PAGES = 2560              # 160 MB: the fullest mission seen (Adv18, list index 18) needs 27 MB of image and stack plus up to ~60 MB (docs/table-limits.md)
 
 G_EDX, G_ST0, G_ST1, G_CW, G_ESP, G_A, G_B, G_ZF, G_EBX, G_EBP, G_ESI, G_EDI, G_ECX = range(13)
 G_OF_LOCAL = {L_ECX: G_ECX, L_EBX: G_EBX, L_EBP: G_EBP, L_ESI: G_ESI, L_EDI: G_EDI}
