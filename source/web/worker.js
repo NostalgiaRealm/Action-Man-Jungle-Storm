@@ -273,7 +273,7 @@ async function start(init) {
     showDialog: (spec) => post({ t: 'dialog', spec }),
     hideDialog: (hwnd) => post({ t: 'dialog', close: hwnd }),
     cursorChanged: () => {},
-    firstMission: msg.mission ?? -1,
+    firstMission: init.mission ?? -1,
     cursorPicture: (c) => post({ t: 'cursor', c }),
   };
   const game = await createGame({ wasm, meta, codeMap, film: filmWasm, platform, files });

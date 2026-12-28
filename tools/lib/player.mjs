@@ -36,7 +36,7 @@ export async function openPlayer({ url = opt('url', 'http://localhost:8097/'), e
   const p = {
     page, context, errors, dir, cdp, touch,
     st: () => page.evaluate(() => window.__game.state()),
-    async until(fn, ms, what) { const end = Date.now() + ms; let s; while (Date.now() < end) { s = await p.st(); if (await fn(s)) return s; await sleep(80); } throw new Error(`timeout: ${what} (${JSON.stringify(s)})`); },
+    async until(fn, ms, what) { const end = Date.now() + ms; let s; while (Date.now() < end) { s = await p.st(); if (await fn(s)) return s; if (await page.evaluate(() => !!window.__crash)) throw new Error('the game crashed: ' + errors.at(-1)); await sleep(80); } throw new Error(`timeout: ${what} (${JSON.stringify(s)})`); },
     async at(x, y) { const s = await p.st(), box = await page.locator('#stage').boundingBox(); return { x: box.x + s.css.x + (x + 0.5) * s.css.w / 640, y: box.y + s.css.y + (y + 0.5) * s.css.h / 480 }; },
     async down(x, y) { const q = await p.at(x, y); if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q] }); else { await page.mouse.move(q.x, q.y, { steps: 2 }); await sleep(60); await page.mouse.down(); } },
     async move(x, y) { const q = await p.at(x, y); if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [q] }); else await page.mouse.move(q.x, q.y); },

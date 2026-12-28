@@ -25,7 +25,8 @@ try {
   await p.page.keyboard.press('Pause'); await sleep(500); check('and it goes on', (await p.st()).frame > f0);
   await p.page.click('#b-settings'); await sleep(200); await p.shot('settings'); await p.page.click('#s-close');
   await p.page.keyboard.press('F9'); await sleep(200); check('F9 hides the port\'s buttons', !(await p.page.isVisible('#bar'))); await p.page.keyboard.press('F9');
-  await p.page.keyboard.press('Escape'); await sleep(900); await p.shot('escape');
+  await p.page.keyboard.press('Escape'); await sleep(900); await p.move(300, 250); await sleep(300); check('Esc asks, with the cursor', (await p.st()).cursor); await p.shot('escape');
+  await p.click(210, 200); await sleep(2500); await p.films(); await sleep(500); check('thumb up: out of the mission', !(await p.st()).level); await p.shot('left');
   log('memory', JSON.stringify(await p.page.evaluate(() => window.__game.memory())), 'storage', await p.page.evaluate(() => Object.entries(localStorage).map(([k, v]) => k + ':' + v.length).join(' ')));
   log('log', (await p.page.evaluate(() => window.__game.log.slice(-8))).join(' | '));
   check('no errors', !p.errors.length, p.errors.join(' | '));
