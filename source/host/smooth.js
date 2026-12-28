@@ -5,6 +5,7 @@
 // never by drawing order. Nothing the game keeps is changed: an object's bytes are put back after its call.
 // docs/recompiler.md, "Pictures between steps". The functions are hooked by tools/recomp/build.py (HOOKS).
 import { hookOf } from './hooks.js';
+import { CHANGED } from './changed.js';
 
 const SPRITE_BYTES = 0xA0, ANIMATION = 0x44b51c, SOUND_SPOT = 0x44bddc;
 // the last two: classes of scenery by their table of functions, moving pictures and places that only sound (FUN_00436520)
@@ -16,7 +17,7 @@ export function installSmooth(m, host) {
   const { u8, u32, i32 } = m;
   const hooks = m.meta.hooks;
   const st = host.smooth = { on: true, ready: false, inStep: false, replaying: false, steps: 0, pictures: 0, cost: 2, direct: 0 };
-  let items = [], shown = false, layer = 0, back = null, before = null;
+  let items = [], shown = false, layer = 0, back = null;
   let prevCam = new Map(), cam = new Map(), prevPos = new Map(), pos = new Map();
   let stepAt = 0;
 
@@ -28,18 +29,23 @@ export function installSmooth(m, host) {
   const PAIRS = 320 * 480;
   const pairs = () => (back ? u32.subarray(back.ptr >> 2, (back.ptr >> 2) + PAIRS) : null);
   const pool = [];                                     // buffers used again every step
-  let used = 0;
+  let used = 0, find = null, old = 0, at = 0, v = 0;   // three blocks in the game's memory: picture before, places, pixels
+  const ready = () => {
+    old = host.heap.alloc(PAIRS * 4, true); at = host.heap.alloc(PAIRS * 4, true); v = host.heap.alloc(PAIRS * 4, true);
+    find = new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(CHANGED), (c) => c.charCodeAt(0))), { env: { memory: m.mem } }).exports.changed;
+  };
   const pixelsOf = (y0, body) => {
-    const w = pairs();
-    if (!w || back.ptr & 3) return body();
-    if (!before) before = new Uint32Array(PAIRS);
-    before.set(w.subarray(y0 * 320), y0 * 320);
-    const r = body(), it = pool[used] || (pool[used] = { k: 'pixels', n: 0, at: new Uint32Array(PAIRS), v: new Uint32Array(PAIRS) });
-    const { at, v } = it, old = before;
-    let n = 0;
-    for (let k = y0 * 320; k < PAIRS; k++) { const c = w[k]; if (c !== old[k]) { at[n] = k; v[n++] = c; } }
-    it.n = n;
-    if (n) { items.push(it); used++; }
+    if (!back || back.ptr & 3) return body();
+    if (!find) ready();
+    const from = y0 * 1280, to = PAIRS * 4;
+    u8.copyWithin(old + from, back.ptr + from, back.ptr + to);
+    const r = body(), n = find(back.ptr, old, from, to, at, v);
+    if (n) {
+      const it = pool[used] || (pool[used] = { k: 'pixels', n: 0, at: new Uint32Array(1024), v: new Uint32Array(1024) });
+      if (it.at.length < n) { it.at = new Uint32Array(n + 4096); it.v = new Uint32Array(n + 4096); }
+      it.at.set(u32.subarray(at >> 2, (at >> 2) + n)); it.v.set(u32.subarray(v >> 2, (v >> 2) + n)); it.n = n;
+      items.push(it); used++;
+    }
     return r;
   };
 

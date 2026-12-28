@@ -7,7 +7,7 @@ import fs from 'node:fs'; import path from 'node:path';
 import { ROOT, openPlayer, results, opt, sleep } from './lib/player.mjs';
 const { check, log, finish } = results('measure'), throttle = Number(opt('throttle', 8)), out = {};
 const stat = (a) => { const s = [...a].sort((x, y) => x - y), q = (f) => (s.length ? +s[Math.min(s.length - 1, Math.floor(f * s.length))].toFixed(1) : null); return { median: q(0.5), p95: q(0.95), max: q(1) }; };
-await Promise.all(String(opt('missions', '0,8,18')).split(',').map(async (mission) => {
+for (const mission of String(opt('missions', '0,8,18')).split(',')) {
   // the hangar door opens this mission: a save in which it is the last one reached
   const p = await openPlayer({ touch: true, size: { width: 800, height: 360 }, dpr: 2, log, userAgent: undefined }); const { page } = p;
   try {
@@ -18,13 +18,13 @@ await Promise.all(String(opt('missions', '0,8,18')).split(',').map(async (missio
     const rows = [];
     for (let k = 0; k < 6; k++) {
       await page.evaluate(() => window.__perf.start()); for (const s of [[420, 150], [200, 300], [320, 200]]) { await p.down(...s); await sleep(700); await p.up(); await sleep(250); }
-      const r = await page.evaluate(() => window.__perf.stop()); rows.push({ steps: +(r.steps / r.seconds).toFixed(1), pictures: +(r.pictures / r.seconds).toFixed(1), shown: r.frameTimes ? +(r.frameTimes.length / r.seconds).toFixed(1) : null, busy: +r.busy.toFixed(2) });
+      const r = await page.evaluate(() => window.__perf.stop()); rows.push({ steps: +(r.steps / r.seconds).toFixed(1), pictures: +(r.pictures / r.seconds).toFixed(1), shown: r.frameTimes ? +(r.frameTimes.length / r.seconds).toFixed(1) : null, busy: +r.busy.toFixed(2), frameMs: stat(r.frameTimes), drawMs: stat(r.drawMs) });
     }
-    const m = await page.evaluate(() => window.__game.memory()), min = Math.min(...rows.map((r) => Math.min(r.steps + r.pictures, r.shown ?? 999))), level = (await p.st()).last;
+    const steps = rows.reduce((n, r) => n + r.steps, 0) / rows.length, m = await page.evaluate(() => window.__game.memory()), min = Math.min(...rows.map((r) => Math.min(r.steps + r.pictures, r.shown ?? 999))), level = (await p.st()).last;
     out[mission] = { level, ready, load, rows, memory: m }; log(mission, level, JSON.stringify({ ready, load, rows }));
-    check(`mission ${mission} (${level}): 30 steps and at least 30 pictures a second`, rows.every((r) => r.steps > 28.5) && min >= 30, `lowest ${min}`); check(`mission ${mission}: no page errors`, !p.errors.length, p.errors.join(' | '));
+    check(`mission ${mission} (${level}): 30 steps and at least 30 pictures a second`, Math.abs(steps - 30) < 1 && min >= 30, `${steps.toFixed(1)} steps, lowest picture rate ${min}`); check(`mission ${mission}: no page errors`, !p.errors.length, p.errors.join(' | '));
   } catch (e) { check(`mission ${mission}`, false, e.message); }
   await p.close();
-}));
+}
 finish(path.join(ROOT, opt('out', 'work/measure.json')), { throttle, out });
 process.exit();
