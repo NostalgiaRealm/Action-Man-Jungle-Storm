@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Desktop package check (Linux): starts the packaged app in a fresh profile, plays the first mission, changes the volume,
 // closes the window, starts the app again and finds the volume and the progress. Fails on any request outside the app (junglestorm://).
-//   node tools/check-desktop.mjs [--exe release/linux-unpacked/actionmanjunglestorm] [--out work/desktop]
+//   node tools/check-desktop.mjs [--exe release/linux-unpacked/action-man-jungle-storm] [--out work/desktop]
 // Start it through quiet-audio, on a virtual display (xvfb-run -a). --offline is checked with unshare, docs/validation.md.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,7 +10,7 @@ import { ROOT, pw, results, opt } from './lib/player.mjs';
 import { firstVisit, secondVisit, start } from './lib/desktop-play.mjs';
 
 const { check, log, finish } = results('desktop');
-const exe = path.resolve(ROOT, opt('exe', 'release/linux-unpacked/actionmanjunglestorm')), OUT = path.resolve(ROOT, opt('out', 'work/desktop'));
+const exe = path.resolve(ROOT, opt('exe', 'release/linux-unpacked/action-man-jungle-storm')), OUT = path.resolve(ROOT, opt('out', 'work/desktop'));
 fs.mkdirSync(OUT, { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'actionmanjunglestorm-desktop-')), external = [], errors = [];
 // only the X display given to this check: never the desktop of the person at the computer
