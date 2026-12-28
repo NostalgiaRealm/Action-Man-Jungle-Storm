@@ -10,7 +10,7 @@ How to repeat each check, and the results of 28 December 2026. Start everything 
 |---|---|
 | Playwright Chromium 145, Firefox 146, WebKit 26 | 10 of 10 each |
 | Installed Chrome 159 | 10 of 10 |
-| Installed Firefox 162 | @FF@ |
+| Installed Firefox 162 | 10 of 10 |
 | Android 15 emulator, Chrome 159 | `tools/check-android.mjs` passed: language screen, headquarters and a mission by touch, turned in the middle of a mission, reload keeps volume and progress. The mission was not finished there. A real screen tap reaches the page; the rest are touch events |
 
 ## Request limits
@@ -48,12 +48,22 @@ Memory: 56.3 MB of 160 MB at most, at least 81.2 MB free in one piece (all missi
 
 ## Desktop packages
 
-@DESKTOP@
+| Package | How | Result |
+|---|---|---|
+| Linux unpacked, tar.gz, AppImage | `xvfb-run -a node tools/check-desktop.mjs --exe FILE`, fresh profile: first mission to its result, volume changed, closed, started again; no request may leave the app | 10 of 10 each |
+| Windows installer, Windows zip | `tools/check-wine.sh`, Wine, each in its own new prefix: photographed on a virtual display before any input, the same play-through, restarts | play 6 of 6, restart 4 of 4 for both; the language screen was there on every picture, from 3 seconds |
+| macOS x64, arm64 | built; all game files compared with `dist/` | **never started** |
+
+These tests ran on a first build of the packages. The published ones were built again from the tag, with the same game files (`gameTreeSha256` in the build log). The AppImage needs FUSE 2; without it, start it with `APPIMAGE_EXTRACT_AND_RUN=1` (used for this test).
+
+electron-builder's `afterPack` step compares every packaged game file with `dist/` and requires the license of FFmpeg. Wine results say nothing certain about native Windows.
 
 ## Building from the source alone
 
-@CLONE@
+A clone in a new folder, with `npm ci` and `capstone` in a new Python environment, gives the site byte for byte (232 files). It was then served from another address, in a subfolder with a space in its name and without the isolation headers (`coi-sw.js` adds them): `tools/check-visit.mjs --url` passed 10 of 10 in Chromium.
+
+`tools/film-decoder/build.sh` with FFmpeg 7.1.1 and ziglang 0.13.0 gives `film.wasm` byte for byte.
 
 ## Live website
 
-@LIVE@
+Checked after the release; the results are in this file on the `main` branch.
