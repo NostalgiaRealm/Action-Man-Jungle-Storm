@@ -1,0 +1,111 @@
+address,length,type,value,referenced_from_functions
+004040cc,16,string,runtime error ,
+004040e0,16,string,"TLOSS error
+",
+004040f0,16,string,"SING error
+",
+00404100,16,string,"DOMAIN error
+",
+00404110,40,string,"R6028
+- unable to initialize heap
+",
+00404138,56,string,"R6027
+- not enough space for lowio initialization
+",
+00404170,56,string,"R6026
+- not enough space for stdio initialization
+",
+004041a8,40,string,"R6025
+- pure virtual function call
+",
+004041d0,56,string,"R6024
+- not enough space for _onexit/atexit table
+",
+00404208,44,string,"R6019
+- unable to open console device
+",
+00404234,36,string,"R6018
+- unexpected heap error
+",
+00404258,48,string,"R6017
+- unexpected multithread lock error
+",
+00404288,44,string,"R6016
+- not enough space for thread data
+",
+004042b4,36,string,"
+abnormal program termination
+",
+004042d8,44,string,"R6009
+- not enough space for environment
+",00402025;0040514c
+00404304,44,string,"R6008
+- not enough space for arguments
+",
+00404330,40,string,"R6002
+- floating point not loaded
+",
+00404358,37,string,Microsoft Visual C++ Runtime Library,00402025
+00404384,26,string,"Runtime Error!
+
+Program: ",00402025
+004043a4,23,string,<program name unknown>,00402025
+004043bc,19,string,GetLastActivePopup,0040333e
+004043d0,16,string,GetActiveWindow,0040333e
+004043e0,12,string,MessageBoxA,0040333e
+004043ec,11,string,user32.dll,0040333e
+0040451e,15,TerminatedCString,CreateProcessA,
+00404530,21,TerminatedCString,SetCurrentDirectoryA,
+00404548,12,TerminatedCString,SearchPathA,
+00404556,22,TerminatedCString,GetVolumeInformationA,
+0040456e,14,TerminatedCString,GetDriveTypeA,
+0040457e,24,TerminatedCString,GetLogicalDriveStringsA,
+00404596,13,TerminatedCString,KERNEL32.dll,
+004045a6,12,TerminatedCString,RegCloseKey,
+004045b4,17,TerminatedCString,RegQueryValueExA,
+004045c8,14,TerminatedCString,RegOpenKeyExA,
+004045d6,13,TerminatedCString,ADVAPI32.dll,
+004045e6,17,TerminatedCString,GetModuleHandleA,
+004045fa,16,TerminatedCString,GetStartupInfoA,
+0040460c,16,TerminatedCString,GetCommandLineA,
+0040461e,11,TerminatedCString,GetVersion,
+0040462c,12,TerminatedCString,ExitProcess,
+0040463a,17,TerminatedCString,TerminateProcess,
+0040464e,18,TerminatedCString,GetCurrentProcess,
+00404662,25,TerminatedCString,UnhandledExceptionFilter,
+0040467e,19,TerminatedCString,GetModuleFileNameA,
+00404694,24,TerminatedCString,FreeEnvironmentStringsA,
+004046ae,24,TerminatedCString,FreeEnvironmentStringsW,
+004046c8,20,TerminatedCString,WideCharToMultiByte,
+004046de,22,TerminatedCString,GetEnvironmentStrings,
+004046f6,23,TerminatedCString,GetEnvironmentStringsW,
+00404710,15,TerminatedCString,SetHandleCount,
+00404722,13,TerminatedCString,GetStdHandle,
+00404732,12,TerminatedCString,GetFileType,
+00404740,12,TerminatedCString,HeapDestroy,
+0040474e,11,TerminatedCString,HeapCreate,
+0040475c,12,TerminatedCString,VirtualFree,
+0040476a,9,TerminatedCString,HeapFree,
+00404776,10,TerminatedCString,RtlUnwind,
+00404782,10,TerminatedCString,WriteFile,
+0040478e,10,TerminatedCString,GetCPInfo,
+0040479a,7,TerminatedCString,GetACP,
+004047a4,9,TerminatedCString,GetOEMCP,
+004047b0,10,TerminatedCString,HeapAlloc,
+004047bc,13,TerminatedCString,VirtualAlloc,
+004047cc,12,TerminatedCString,HeapReAlloc,
+004047da,15,TerminatedCString,GetProcAddress,
+004047ec,13,TerminatedCString,LoadLibraryA,
+004047fc,20,TerminatedCString,MultiByteToWideChar,
+00404812,13,TerminatedCString,LCMapStringA,
+00404822,13,TerminatedCString,LCMapStringW,
+00404832,15,TerminatedCString,GetStringTypeA,
+00404844,15,TerminatedCString,GetStringTypeW,
+00405030,12,string,Setup.exe,00401030
+0040503c,11,string,JStorm.ini,004010f0
+00405048,12,string,JStorm.exe,004010f0;00401170
+00405054,22,string,Software\Jungle Storm,004010f0;00401170
+0040506c,9,string,GamePath,004010f0;00401170
+0040507f,6,string,ORM01,004012e0
+ffdff1ac,36,uchar[36],,
+ffdffc00,522,wchar16[261],,

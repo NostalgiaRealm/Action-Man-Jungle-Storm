@@ -1,0 +1,103 @@
+address,length,type,value,referenced_from_functions
+004052f0,16,string,runtime error ,
+00405304,16,string,"TLOSS error
+",
+00405314,16,string,"SING error
+",
+00405324,16,string,"DOMAIN error
+",
+00405334,40,string,"R6028
+- unable to initialize heap
+",
+0040535c,56,string,"R6027
+- not enough space for lowio initialization
+",
+00405394,56,string,"R6026
+- not enough space for stdio initialization
+",
+004053cc,40,string,"R6025
+- pure virtual function call
+",
+004053f4,56,string,"R6024
+- not enough space for _onexit/atexit table
+",
+0040542c,44,string,"R6019
+- unable to open console device
+",
+00405458,36,string,"R6018
+- unexpected heap error
+",
+0040547c,48,string,"R6017
+- unexpected multithread lock error
+",
+004054ac,44,string,"R6016
+- not enough space for thread data
+",
+004054d8,36,string,"
+abnormal program termination
+",
+004054fc,44,string,"R6009
+- not enough space for environment
+",00402961;00406104
+00405528,44,string,"R6008
+- not enough space for arguments
+",
+00405554,40,string,"R6002
+- floating point not loaded
+",
+0040557c,37,string,Microsoft Visual C++ Runtime Library,00402961
+004055a8,26,string,"Runtime Error!
+
+Program: ",00402961
+004055c8,23,string,<program name unknown>,00402961
+004055e0,19,string,GetLastActivePopup,0040410e
+004055f4,16,string,GetActiveWindow,0040410e
+00405604,12,string,MessageBoxA,0040410e
+00405610,11,string,user32.dll,0040410e
+004057ca,15,TerminatedCString,CoUninitialize,
+004057dc,17,TerminatedCString,CoCreateInstance,
+004057f0,13,TerminatedCString,CoInitialize,
+004057fe,10,TerminatedCString,ole32.dll,
+0040580a,10,TerminatedCString,RtlUnwind,
+00405816,17,TerminatedCString,GetModuleHandleA,
+0040582a,16,TerminatedCString,GetStartupInfoA,
+0040583c,16,TerminatedCString,GetCommandLineA,
+0040584e,11,TerminatedCString,GetVersion,
+0040585c,12,TerminatedCString,ExitProcess,
+0040586a,17,TerminatedCString,TerminateProcess,
+0040587e,18,TerminatedCString,GetCurrentProcess,
+00405892,25,TerminatedCString,UnhandledExceptionFilter,
+004058ae,19,TerminatedCString,GetModuleFileNameA,
+004058c4,24,TerminatedCString,FreeEnvironmentStringsA,
+004058de,24,TerminatedCString,FreeEnvironmentStringsW,
+004058f8,20,TerminatedCString,WideCharToMultiByte,
+0040590e,22,TerminatedCString,GetEnvironmentStrings,
+00405926,23,TerminatedCString,GetEnvironmentStringsW,
+00405940,15,TerminatedCString,SetHandleCount,
+00405952,13,TerminatedCString,GetStdHandle,
+00405962,12,TerminatedCString,GetFileType,
+00405970,12,TerminatedCString,HeapDestroy,
+0040597e,11,TerminatedCString,HeapCreate,
+0040598c,12,TerminatedCString,VirtualFree,
+0040599a,9,TerminatedCString,HeapFree,
+004059a6,10,TerminatedCString,WriteFile,
+004059b2,28,TerminatedCString,SetUnhandledExceptionFilter,
+004059d0,13,TerminatedCString,IsBadReadPtr,
+004059e0,14,TerminatedCString,IsBadWritePtr,
+004059f0,13,TerminatedCString,IsBadCodePtr,
+00405a00,10,TerminatedCString,GetCPInfo,
+00405a0c,7,TerminatedCString,GetACP,
+00405a16,9,TerminatedCString,GetOEMCP,
+00405a22,10,TerminatedCString,HeapAlloc,
+00405a2e,13,TerminatedCString,VirtualAlloc,
+00405a3e,12,TerminatedCString,HeapReAlloc,
+00405a4c,15,TerminatedCString,GetProcAddress,
+00405a5e,13,TerminatedCString,LoadLibraryA,
+00405a6e,20,TerminatedCString,MultiByteToWideChar,
+00405a84,13,TerminatedCString,LCMapStringA,
+00405a94,13,TerminatedCString,LCMapStringW,
+00405aa4,15,TerminatedCString,GetStringTypeA,
+00405ab6,15,TerminatedCString,GetStringTypeW,
+00405ac6,13,TerminatedCString,KERNEL32.dll,
+ffdff1ac,36,uchar[36],,
+ffdffc00,522,wchar16[261],,

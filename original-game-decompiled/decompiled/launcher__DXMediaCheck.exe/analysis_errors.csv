@@ -1,0 +1,9 @@
+address,category,comment
+00402cdc,Bad Instruction,Failed to disassemble at 00402cdc due to conflicting data at 00402cdc (flow from 00402cd9)
+00402d48,Bad Instruction,Failed to disassemble at 00402d48 due to conflicting data at 00402d48 (flow from 00402d46)
+00402e74,Bad Instruction,Failed to disassemble at 00402e74 due to conflicting data at 00402e74 (flow from 00402e71)
+00402ee0,Bad Instruction,Unable to resolve constructor at 00402ee0 (flow from 00402ede)
+0040366c,Bad Instruction,Failed to disassemble at 0040366c due to conflicting data at 0040366c (flow from 00403669)
+004036d8,Bad Instruction,Failed to disassemble at 004036d8 due to conflicting data at 004036d8 (flow from 004036d6)
+00403804,Bad Instruction,Failed to disassemble at 00403804 due to conflicting data at 00403804 (flow from 00403801)
+00403870,Bad Instruction,Failed to disassemble at 00403870 due to conflicting data at 00403870 (flow from 0040386e)

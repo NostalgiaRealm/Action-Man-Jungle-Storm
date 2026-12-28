@@ -1,0 +1,490 @@
+address,length,type,value,referenced_from_functions
+0044c1d7,6,string,qfile,
+0044d458,24,string,SunMonTueWedThuFriSat,
+0044d470,40,string,JanFebMarAprMayJunJulAugSepOctNovDec,
+0044d4f6,12,unicode,null),00444856
+0044d505,6,string,null),00444856
+0044d51e,30,string,GAIsProcessorFeaturePresent,
+0044d53c,9,string,KERNEL32,004450b0
+0044d548,6,string,e+000,004451d7
+0044d550,16,string,runtime error ,
+0044d560,16,string,"TLOSS error
+",
+0044d570,16,string,"SING error
+",
+0044d580,16,string,"DOMAIN error
+",
+0044d590,40,string,"R6028
+- unable to initialize heap
+",
+0044d5b8,56,string,"R6027
+- not enough space for lowio initialization
+",
+0044d5f0,56,string,"R6026
+- not enough space for stdio initialization
+",
+0044d628,40,string,"R6025
+- pure virtual function call
+",
+0044d650,56,string,"R6024
+- not enough space for _onexit/atexit table
+",
+0044d688,44,string,"R6019
+- unable to open console device
+",
+0044d6b4,36,string,"R6018
+- unexpected heap error
+",
+0044d6d8,48,string,"R6017
+- unexpected multithread lock error
+",
+0044d708,44,string,"R6016
+- not enough space for thread data
+",
+0044d734,36,string,"
+abnormal program termination
+",
+0044d758,44,string,"R6009
+- not enough space for environment
+",004456bf;00451414
+0044d784,44,string,"R6008
+- not enough space for arguments
+",
+0044d7b0,40,string,"R6002
+- floating point not loaded
+",
+0044d7d8,37,string,Microsoft Visual C++ Runtime Library,004456bf
+0044d800,26,string,"Runtime Error!
+
+Program: ",004456bf
+0044d820,23,string,<program name unknown>,004456bf
+0044d844,19,string,GetLastActivePopup,00448391
+0044d858,16,string,GetActiveWindow,00448391
+0044d868,12,string,MessageBoxA,00448391
+0044d874,11,string,user32.dll,00448391
+0044d898,7,string,1#QNAN,004494d1
+0044d8a0,6,string,1#INF,004494d1
+0044d8a8,6,string,1#IND,004494d1
+0044d8b0,7,string,1#SNAN,004494d1
+0044eb4a,12,TerminatedCString,CloseHandle,
+0044eb58,10,TerminatedCString,WriteFile,
+0044eb64,10,TerminatedCString,LocalFree,
+0044eb70,15,TerminatedCString,FormatMessageA,
+0044eb82,13,TerminatedCString,GetLastError,
+0044eb92,12,TerminatedCString,CreateFileA,
+0044eba0,21,TerminatedCString,GetCurrentDirectoryA,
+0044ebb8,6,TerminatedCString,Sleep,
+0044ebc0,13,TerminatedCString,GetTickCount,
+0044ebd0,19,TerminatedCString,GlobalMemoryStatus,
+0044ebe6,24,TerminatedCString,QueryPerformanceCounter,
+0044ec00,26,TerminatedCString,QueryPerformanceFrequency,
+0044ec1c,22,TerminatedCString,GetVolumeInformationA,
+0044ec34,14,TerminatedCString,GetDriveTypeA,
+0044ec44,24,TerminatedCString,GetLogicalDriveStringsA,
+0044ec5e,9,TerminatedCString,HeapFree,
+0044ec6a,10,TerminatedCString,HeapAlloc,
+0044ec76,15,TerminatedCString,GetProcessHeap,
+0044ec88,14,TerminatedCString,GetVersionExA,
+0044ec98,19,TerminatedCString,OutputDebugStringA,
+0044ecae,9,TerminatedCString,ReadFile,
+0044ecba,11,TerminatedCString,GlobalFree,
+0044ecc8,13,TerminatedCString,GlobalUnlock,
+0044ecd8,11,TerminatedCString,GlobalLock,
+0044ece6,12,TerminatedCString,GlobalAlloc,
+0044ecf4,20,TerminatedCString,MultiByteToWideChar,
+0044ed0a,11,TerminatedCString,DebugBreak,
+0044ed18,12,TerminatedCString,GetFileSize,
+0044ed26,22,TerminatedCString,GetPrivateProfileIntA,
+0044ed3e,25,TerminatedCString,GetPrivateProfileStringA,
+0044ed5a,27,TerminatedCString,WritePrivateProfileStringA,
+0044ed78,13,TerminatedCString,CreateMutexA,
+0044ed88,24,TerminatedCString,FileTimeToLocalFileTime,
+0044eda2,15,TerminatedCString,SetFilePointer,
+0044edb4,19,TerminatedCString,GetModuleFileNameA,
+0044edca,10,TerminatedCString,FindClose,
+0044edd6,15,TerminatedCString,FindFirstFileA,
+0044ede6,13,TerminatedCString,KERNEL32.dll,
+0044edf6,9,TerminatedCString,PtInRect,
+0044ee02,14,TerminatedCString,IntersectRect,
+0044ee12,10,TerminatedCString,wsprintfA,
+0044ee1e,12,TerminatedCString,MessageBoxA,
+0044ee2c,17,TerminatedCString,DispatchMessageA,
+0044ee40,17,TerminatedCString,TranslateMessage,
+0044ee54,13,TerminatedCString,PeekMessageA,
+0044ee64,14,TerminatedCString,DestroyWindow,
+0044ee74,12,TerminatedCString,CloseWindow,
+0044ee82,10,TerminatedCString,ReleaseDC,
+0044ee8e,14,TerminatedCString,GetWindowRect,
+0044ee9e,6,TerminatedCString,GetDC,
+0044eea6,17,TerminatedCString,GetDesktopWindow,
+0044eeba,12,TerminatedCString,LoadBitmapA,
+0044eec8,14,TerminatedCString,GetClientRect,
+0044eed8,11,TerminatedCString,LoadImageA,
+0044eee6,13,TerminatedCString,SendMessageA,
+0044eef6,13,TerminatedCString,SetCursorPos,
+0044ef06,11,TerminatedCString,ShowCursor,
+0044ef14,17,TerminatedCString,UnregisterClassA,
+0044ef28,16,TerminatedCString,CreateWindowExA,
+0044ef3a,15,TerminatedCString,RegisterClassA,
+0044ef4c,13,TerminatedCString,UpdateWindow,
+0044ef5c,15,TerminatedCString,InvalidateRect,
+0044ef6e,11,TerminatedCString,ShowWindow,
+0044ef7c,10,TerminatedCString,SetCursor,
+0044ef88,10,TerminatedCString,KillTimer,
+0044ef94,12,TerminatedCString,GetMessageA,
+0044efa2,9,TerminatedCString,SetTimer,
+0044efae,19,TerminatedCString,GetWindowPlacement,
+0044efc4,13,TerminatedCString,PostMessageA,
+0044efd4,15,TerminatedCString,DefWindowProcA,
+0044efe6,13,TerminatedCString,SetWindowPos,
+0044eff6,16,TerminatedCString,PostQuitMessage,
+0044f008,9,TerminatedCString,EndPaint,
+0044f014,11,TerminatedCString,BeginPaint,
+0044f022,14,TerminatedCString,GetUpdateRect,
+0044f032,11,TerminatedCString,OffsetRect,
+0044f040,13,TerminatedCString,GetCursorPos,
+0044f050,8,TerminatedCString,SetRect,
+0044f05a,10,TerminatedCString,DrawTextA,
+0044f066,17,TerminatedCString,GetAsyncKeyState,
+0044f07a,15,TerminatedCString,ClientToScreen,
+0044f08c,9,TerminatedCString,SetFocus,
+0044f098,9,TerminatedCString,CopyRect,
+0044f0a4,12,TerminatedCString,InflateRect,
+0044f0b2,20,TerminatedCString,SetForegroundWindow,
+0044f0c8,12,TerminatedCString,FindWindowA,
+0044f0d4,11,TerminatedCString,USER32.dll,
+0044f0e2,9,TerminatedCString,DeleteDC,
+0044f0ee,7,TerminatedCString,BitBlt,
+0044f0f8,13,TerminatedCString,SelectObject,
+0044f108,19,TerminatedCString,CreateCompatibleDC,
+0044f11e,13,TerminatedCString,DeleteObject,
+0044f12e,11,TerminatedCString,GetObjectA,
+0044f13c,11,TerminatedCString,StretchBlt,
+0044f14a,15,TerminatedCString,RealizePalette,
+0044f15c,14,TerminatedCString,SelectPalette,
+0044f16c,14,TerminatedCString,GetDeviceCaps,
+0044f17c,14,TerminatedCString,CreatePalette,
+0044f18c,17,TerminatedCString,GetDIBColorTable,
+0044f1a0,17,TerminatedCString,AddFontResourceA,
+0044f1b4,20,TerminatedCString,RemoveFontResourceA,
+0044f1ca,12,TerminatedCString,CreateFontA,
+0044f1d8,13,TerminatedCString,SetTextColor,
+0044f1e8,10,TerminatedCString,SetBkMode,
+0044f1f4,18,TerminatedCString,DeleteEnhMetaFile,
+0044f208,21,TerminatedCString,GetEnhMetaFileHeader,
+0044f220,16,TerminatedCString,GetEnhMetaFileA,
+0044f232,10,TerminatedCString,CreatePen,
+0044f23e,15,TerminatedCString,GetStockObject,
+0044f250,10,TerminatedCString,CreateDCA,
+0044f25c,17,TerminatedCString,CreateDIBSection,
+0044f270,7,TerminatedCString,EndDoc,
+0044f27a,8,TerminatedCString,EndPage,
+0044f284,14,TerminatedCString,StretchDIBits,
+0044f294,11,TerminatedCString,SetICMMode,
+0044f2a2,10,TerminatedCString,StartPage,
+0044f2ae,10,TerminatedCString,StartDocA,
+0044f2ba,13,TerminatedCString,SetAbortProc,
+0044f2ca,9,TerminatedCString,SetPixel,
+0044f2d6,8,TerminatedCString,Ellipse,
+0044f2de,10,TerminatedCString,GDI32.dll,
+0044f2ea,20,TerminatedCString,DeviceCapabilitiesA,
+0044f300,14,TerminatedCString,EnumPrintersA,
+0044f30e,13,TerminatedCString,WINSPOOL.DRV,
+0044f31e,12,TerminatedCString,RegCloseKey,
+0044f32c,17,TerminatedCString,RegQueryValueExA,
+0044f340,14,TerminatedCString,RegOpenKeyExA,
+0044f350,15,TerminatedCString,RegSetValueExA,
+0044f362,16,TerminatedCString,RegCreateKeyExA,
+0044f374,14,TerminatedCString,RegEnumValueA,
+0044f384,14,TerminatedCString,RegCreateKeyA,
+0044f392,13,TerminatedCString,ADVAPI32.dll,
+0044f3a2,17,TerminatedCString,CoCreateInstance,
+0044f3b6,15,TerminatedCString,CoUninitialize,
+0044f3c8,13,TerminatedCString,CoInitialize,
+0044f3d6,10,TerminatedCString,ole32.dll,
+0044f3e2,17,TerminatedCString,DirectDrawCreate,
+0044f3f6,21,TerminatedCString,DirectDrawEnumerateA,
+0044f40c,10,TerminatedCString,DDRAW.dll,
+0044f416,11,TerminatedCString,DSOUND.dll,
+0044f424,14,TerminatedCString,timeEndPeriod,
+0044f434,14,TerminatedCString,timeKillEvent,
+0044f444,13,TerminatedCString,timeSetEvent,
+0044f454,16,TerminatedCString,timeBeginPeriod,
+0044f464,10,TerminatedCString,WINMM.dll,
+0044f470,23,TerminatedCString,GetTimeZoneInformation,
+0044f48a,14,TerminatedCString,GetSystemTime,
+0044f49a,13,TerminatedCString,GetLocalTime,
+0044f4aa,10,TerminatedCString,RtlUnwind,
+0044f4b6,20,TerminatedCString,WideCharToMultiByte,
+0044f4cc,12,TerminatedCString,ExitProcess,
+0044f4da,17,TerminatedCString,TerminateProcess,
+0044f4ee,18,TerminatedCString,GetCurrentProcess,
+0044f502,17,TerminatedCString,FlushFileBuffers,
+0044f516,12,TerminatedCString,HeapReAlloc,
+0044f524,9,TerminatedCString,HeapSize,
+0044f530,21,TerminatedCString,FileTimeToSystemTime,
+0044f548,17,TerminatedCString,GetModuleHandleA,
+0044f55c,16,TerminatedCString,GetStartupInfoA,
+0044f56e,16,TerminatedCString,GetCommandLineA,
+0044f580,11,TerminatedCString,GetVersion,
+0044f58e,13,TerminatedCString,LCMapStringA,
+0044f59e,13,TerminatedCString,LCMapStringW,
+0044f5ae,12,TerminatedCString,HeapDestroy,
+0044f5bc,11,TerminatedCString,HeapCreate,
+0044f5ca,12,TerminatedCString,VirtualFree,
+0044f5d8,13,TerminatedCString,VirtualAlloc,
+0044f5e8,14,TerminatedCString,IsBadWritePtr,
+0044f5f8,15,TerminatedCString,GetProcAddress,
+0044f60a,13,TerminatedCString,GetStdHandle,
+0044f61a,10,TerminatedCString,GetCPInfo,
+0044f626,7,TerminatedCString,GetACP,
+0044f630,9,TerminatedCString,GetOEMCP,
+0044f63c,13,TerminatedCString,SetStdHandle,
+0044f64c,12,TerminatedCString,GetFileType,
+0044f65a,15,TerminatedCString,SetHandleCount,
+0044f66c,17,TerminatedCString,GetFullPathNameA,
+0044f680,25,TerminatedCString,UnhandledExceptionFilter,
+0044f69c,24,TerminatedCString,FreeEnvironmentStringsA,
+0044f6b6,24,TerminatedCString,FreeEnvironmentStringsW,
+0044f6d0,22,TerminatedCString,GetEnvironmentStrings,
+0044f6e8,23,TerminatedCString,GetEnvironmentStringsW,
+0044f702,28,TerminatedCString,SetUnhandledExceptionFilter,
+0044f720,13,TerminatedCString,IsBadReadPtr,
+0044f730,13,TerminatedCString,IsBadCodePtr,
+0044f740,15,TerminatedCString,GetStringTypeA,
+0044f752,15,TerminatedCString,GetStringTypeW,
+0044f764,13,TerminatedCString,LoadLibraryA,
+0044f774,15,TerminatedCString,CompareStringA,
+0044f786,15,TerminatedCString,CompareStringW,
+0044f798,24,TerminatedCString,SetEnvironmentVariableA,
+0044f7b2,13,TerminatedCString,SetEndOfFile,
+00450040,7,string,%s.anm,00402240;004023d0;004069f0
+00450048,7,string,JStorm,00402570;004052ea;00405710;0043f320
+00450050,8,string,CONTROL,004027e0;004055c0;004056d0;0040b580;0040b780
+00450058,10,string,StatusBar,004027e0;0040b580
+00450064,7,string,Credit,004027e0;0040c7c0
+0045006c,6,string,Score,004027e0
+00450074,6,string,Range,004027e0
+0045007c,8,string,Console,004027e0
+00450084,7,string,MissSe,004027e0
+0045008c,6,string,Title,004027e0
+00450094,7,string,Splash,004027e0
+004500ac,11,string,OutGravity,00403450
+004500bc,10,string,InGravity,00403450
+004500d4,8,string,Control,004038c0
+004500dc,8,string,Running,004038c0
+004500e4,13,string,Jungle Storm,00404020
+004500f4,33,string,"Insert the ""Jungle Storm"" CD-Rom",00404020
+00450118,8,string,AppName,00404020;00404990;00404a60;004051a0;00405710;00423a00
+00450120,9,string,GMsgInCD,00404020
+0045012c,9,string,JStorm01,00404020
+00450138,7,string,Common,00404b60
+00450140,6,string,AList,00404b60
+00450148,9,string,%s\AList,00404b60
+00450154,9,string,ErrTitle,00404b60
+00450160,11,string,DDERRORMSG,00404b60
+0045016c,27,string,GameData\Font\ST______.ttf,00404b60;004052ea
+00450188,20,string,\Font\ST______.ttf,00404b60;004052ea
+0045019c,12,string,Directories,00404b60;00404f20;004052ea;00432830
+004501a8,9,string,GameData,00404b60;00404f20;004052ea
+004501b4,7,string,Expiry,00404f20
+004501bc,12,string,PERFORMANCE,00404f20
+004501c8,10,string,Tolerance,00404f20
+004501e4,25,string,Action Man: Jungle Storm,004051a0;00405710
+00450200,50,string,"Critical load failure, please reinstall the game.",004051a0
+00450234,14,string,ReinstallGame,004051a0
+00450250,14,string,DuckingVolume,004055c0
+00450260,6,string,Sound,004055c0;0040eed0
+00450268,14,string,SmoothRunning,004055c0
+00450278,7,string,Assist,004055c0
+00450288,6,string,Print,004055c0;0040b780
+00450290,13,string,SoundLatency,004056d0
+004502a0,10,string,"MINIMISE
+",00405ed0;004099e0
+004502ac,10,string,"MAXIMISE
+",00405ed0;004099e0
+004502b8,18,string,"Other SYSCOMMAND
+",00405ed0;004099e0
+004502cc,23,string,"SC_CLOSE intercepted
+",00406170
+004502e4,28,string,"SC_SCREENSAVE intercepted
+",00406170
+00450300,22,string,"SYSCOMMAND Detected
+",00406170
+00450318,23,string,"Received Activate Msg
+",00406170
+00450330,24,string,"Received Killfocus Msg
+",00406170
+00450348,7,string,%s.smb,004069f0;00429370;00429470
+00450350,7,string,%s.emf,004069f0
+00450358,7,string,%s.btn,004069f0;00409e60;00409fc0
+00450360,7,string,%s.crs,004069f0;0040d7d0;0040d9b0
+00450368,7,string,%s.usi,004069f0;00437e00;004380a0
+00450370,7,string,%s.wav,004069f0;00438cf0
+00450378,7,string,%s.sup,004069f0;00432400;004324f0
+00450380,7,string,%s.spg,004069f0;0042a2f0;0042a720
+00450388,7,string,%s.snd,004069f0;0042acc0;0042ae20
+00450390,7,string,%s.trg,004069f0;00436680;00436770
+00450398,7,string,%s.mis,004069f0
+004503a8,7,string,%s.bmp,004069f0;00412690
+004503b0,7,string,%s.tga,004069f0;004124b0
+004503b8,8,string,%s%s\%s,004069f0
+004503c0,6,string,%s\%s,00407600;0043ffa0
+004503c8,14,string,%sGameData\%s,00407600
+004503d8,16,string,%s\AList\%s.als,00407900
+00450420,8,string,MISSION,004084e0
+00450430,8,string,Stencil,0040a9d0;0040bfe0
+00450438,16,string,Times New Roman,0040bfe0
+0045044c,31,string,"Width %d, height %d, pixel %d
+",0040db10
+0045046c,17,string,DirectDrawInit(),0040dc20
+00450480,29,string,DirectDrawCreate returned %d,0040dc20;0040dcc0
+004504a0,22,string,GetSurfaceDesc:failed,0040dcc0
+004504b8,19,string,PrimarySurfaceInit,0040dcc0
+004504cc,26,string,GetAttachedSurface:failed,0040dcc0
+004504e8,38,string,SetCooperativeLevel (3) returned %08x,0040dcc0
+00450510,27,string,SetDisplayMode returned %d,0040dcc0
+0045052c,38,string,SetCooperativeLevel (2) returned %08x,0040dcc0
+00450554,38,string,SetCooperativeLevel (1) returned %08x,0040dcc0
+0045057c,26,string,"Cannot Flip with NOVSYNC
+",0040dcc0
+00450598,23,string,"Can Flip with NOVSYNC
+",0040dcc0
+004505b0,27,string,QueryInterface returned %d,0040dcc0
+004505cc,13,string,DDObject.cpp,0040dcc0
+004505dc,15,string,DirectDrawEnum,0040eb40
+004505ec,21,string,"%s is not certified
+",0040eb40
+00450604,17,string,"%s is certified
+",0040eb40
+00450618,17,string,InitSoundManager,0040eed0
+0045062c,41,string,DirectSoundCreate Failed in default mode,0040eed0
+00450658,64,string,"InitSoundManager:: DirectSoundCreate Failed in bestDevice mode
+",0040eed0
+00450698,17,string,SelectBestDevice,0040eed0
+004506ac,29,string,"Voice duck start requested
+",0040f180
+004506cc,27,string,"Voice duck end processing
+",0040f210
+004506e8,43,string,"Voice dropped for higher priority voice.
+",0040f530
+00450714,40,string,"Sound dropped as max channels in use.
+",0040f530
+0045073c,67,string,"Unable to play sound as max channels in use and no sound to drop
+",0040f530
+00450780,48,string,"Unable to play voice as voice already playing
+",0040f530
+004507b0,41,string,"VSynch wait removed as frame rate low.
+",00410910
+004507dc,43,string,"Page flipping removed as frame rate low.
+",00410910
+00450808,22,string,"Sound Latency reset
+",00410910
+00450820,30,string,"Smoooth running deactivated
+",00410910
+00450840,43,string,"FrameRate = %d /sec, target rate %d /sec 
+",00410910
+0045086c,67,string,"FrameRate = %d /sec, actual target %d, target rate %d /sec %d, %d
+",00410910
+004508f8,52,string,"Logic error in CGameWnd WndProc keydown processing
+",00411da0
+00450a2c,6,string,Error,00416890
+00450a34,26,string,Imagemap has no RLE data!,00416890
+00450a50,26,string,"wave %d played, next %d
+",00416ef0
+00450ae4,14,string,Score.mystery,00418a70;00418b90
+00450af4,12,string,ACTIONMBP,00418da0;004190a0;00425da0;004274d0;00430110
+00450b00,15,string,Intro_Island%d,0041f690;00426230;004342f0
+00450b14,51,string,SOFTWARE\Microsoft\Windows\CurrentVersion\ICM\prtr,004232a0
+00450b48,9,string,WINSPOOL,00423070;004233e0
+00450b54,6,string,PRINT,00423070;004233e0
+00450b5c,12,string,PrinterName,00423070;004233e0
+00450b6b,6,string,XNULL,00423070;004233e0
+00450b74,25,string,Failed to locate Printer,004233e0
+00450b90,10,string,ErrPrtFnd,004233e0
+00450b9c,12,string,Print Error,004233e0;00423a00
+00450ba8,12,string,ErrPrtTitle,004233e0;00423a00
+00450bb4,6,string,Arial,00423a00
+00450bbc,10,string,PrintCPYR,00423a00
+00450bc8,7,string,Range1,00424620
+00450bd0,7,string,Range2,00424620
+00450bd8,15,string,Outro_Island%d,00425040
+00450be8,10,string,HubToDoor,00428430;00435cc0
+00450bf4,6,string,Intro,00429b70
+00450c00,7,string,Hasbro,00429b70
+00450c08,60,string,"Recursive call to SetSuporg, a Suporg is driving a Suporg
+",0042d2c0
+00450c44,49,string,"Attempted substitution from Substitution Sporg
+",0042d350
+00450c78,19,string,                  ,0042e5c0
+00450c8c,29,string,Current Number of Sounds: %d,00432170
+00450cac,30,string,Current Number of Sprites: %d,00432170
+00450ccc,18,string,UI: No UI Object ,00432170
+00450ce0,16,string,"UI: %s R: %d,%d",00432170
+00450cf0,15,string,Frame Rate: %d,00432170
+00450d00,6,string,%s.%s,00432830
+00450d08,10,string,text1.dat,00432830
+00450d14,10,string,text1.bin,00432830
+00450d20,10,string,text2.dat,00432830
+00450d2c,10,string,text2.bin,00432830
+00450d80,24,string,%sGameData\Video\%s.avi,00439a60
+00450d98,16,string,%s\Video\%s.avi,00439a60
+00450da8,16,string,%s\Video\%s.FLS,00439a60
+00450db8,7,string,sfx\%s,00439c30
+00450ddc,24,string,***** (c) Copyright ,
+00450df4,12,string,Oct 13 2000,
+00450e00,60,string," , 1999 Intelligent Games ltd, all rights reserved. *****",
+00450e3c,39,string,M_JStorm_Shanti_Mutex_PeaceBeWithUsAll,0043f320
+00450e74,8,string,WARNING,0043f530
+00450e7c,10,string,WARNING: ,0043f530
+00450e88,6,string,ERROR,0043f560
+00450e90,8,string,ERROR: ,0043f560
+00450ea4,24,string,"%s(%d) : Block %8p %8d
+",0043f6f0
+00450ebc,130,string,"** Add the IG_DEBUG_MEMORY define in 'Project Settings - under tab C/C++ - in the Preprocessor definitions box' to turn it ON **
+",0043f6f0
+00450f40,59,string," No DEBUG memory allocation information can be displayed.
+",0043f6f0
+00450f7c,38,string,"Panache DEBUG_MEMORY checking is OFF
+",0043f6f0
+00450fa4,20,string,"
+Memory Leak List
+
+",0043f6f0
+00450fbc,20,string," : MEMORY ERROR
+",0043f7c0
+00450fd0,20,string,(%d) : [CODE: %d],0043f7c0
+00450ffc,10,string,%s%04lu%s,0043fe30;00440220
+00451018,26,string,"Resource %s already open
+",00440220
+00451034,28,string,"Resource %s already closed
+",00440340
+004561f2,30,TerminatedUnicode,StringFileInfo,
+00456216,18,TerminatedUnicode,080904b0,
+0045622e,18,TerminatedUnicode,Comments,
+00456240,30,TerminatedUnicode, www.igl.co.uk,
+00456266,24,TerminatedUnicode,CompanyName,
+00456280,48,TerminatedUnicode, Intelligent Games ltd.,
+004562b6,32,TerminatedUnicode,FileDescription,
+004562d8,80,TerminatedUnicode,Action Man Jungle Storm game executable,
+0045632e,24,TerminatedUnicode,FileVersion,
+00456348,26,TerminatedUnicode,"1, 0, 12, 18",
+0045636a,26,TerminatedUnicode,InternalName,
+00456384,14,TerminatedUnicode,Jstorm,
+0045639a,30,TerminatedUnicode,LegalCopyright,
+004563b8,124,TerminatedUnicode,"Copyright © 2000 Intelligent Games ltd., all rights reserved.",
+0045643a,32,TerminatedUnicode,LegalTrademarks,
+00456462,34,TerminatedUnicode,OriginalFilename,
+00456484,22,TerminatedUnicode,Jstorm.exe,
+004564a2,26,TerminatedUnicode,PrivateBuild,
+004564bc,72,TerminatedUnicode,"Final, for Friday 13th October 2000",
+0045650a,24,TerminatedUnicode,ProductName,
+00456524,48,TerminatedUnicode,Action Man Jungle Storm,
+0045655a,30,TerminatedUnicode,ProductVersion,
+00456578,26,TerminatedUnicode,"1, 0, 12, 18",
+0045659a,26,TerminatedUnicode,SpecialBuild,
+004565b4,42,TerminatedUnicode,"Final, All Languages",
+004565e6,24,TerminatedUnicode,VarFileInfo,
+00456606,24,TerminatedUnicode,Translation,
+ffdff1ac,36,uchar[36],,
+ffdffc00,522,wchar16[261],,

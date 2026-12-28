@@ -1,0 +1,17 @@
+
+/* ==== FUN_00408ef0 @ 00408ef0 ==== 
+ * signature: undefined __stdcall FUN_00408ef0(undefined4 param_1, undefined4 param_2, undefined4 param_3, undefined4 param_4, undefined4 param_5, undefined4 param_6, undefined4 param_7, undefined4 param_8, undefined4 param_9)
+ * body: 00408ef0-00408f3b
+ */
+
+void FUN_00408ef0(undefined4 param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4,
+                 undefined4 param_5,undefined4 param_6,undefined4 param_7,undefined4 param_8,
+                 undefined4 param_9)
+
+{
+  (**(code **)(*DAT_00451d10 + 0x88))
+            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9);
+  return;
+}
+
+

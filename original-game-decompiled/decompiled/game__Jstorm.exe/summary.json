@@ -1,0 +1,23 @@
+{
+ "program": "Jstorm.exe",
+ "language": "x86:LE:32:default",
+ "compiler_spec": "windows",
+ "image_base": "00400000",
+ "ghidra_version": "12.1.4",
+ "functions": 1378,
+ "decompiled": 1378,
+ "assembly_only": 0,
+ "retried": 0,
+ "decompiled_with_fallback_style": 0,
+ "strings": 418,
+ "instructions": 95297,
+ "executable_bytes": 303104,
+ "executable_bytes_without_instructions": 12517,
+ "gap_padding_bytes": 9099,
+ "gap_defined_data_bytes": 862,
+ "gap_ambiguous_bytes": 275,
+ "instruction_bytes_outside_functions": 7,
+ "unreachable_after_noreturn_regions": 2,
+ "unreachable_after_noreturn_bytes": 4,
+ "error_bookmarks": 31
+}
