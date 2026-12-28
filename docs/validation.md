@@ -54,7 +54,7 @@ Memory: 56.3 MB of 160 MB at most, at least 81.2 MB free in one piece (all missi
 | Windows installer, Windows zip | `tools/check-wine.sh`, Wine, each in its own new prefix: photographed on a virtual display before any input, the same play-through, restarts | play 6 of 6, restart 4 of 4 for both; the language screen was there on every picture, from 3 seconds |
 | macOS x64, arm64 | built; all game files compared with `dist/` | **never started** |
 
-These tests ran on a first build of the packages. The published ones were built again from the tag, with the same game files (`gameTreeSha256` in the build log). The AppImage needs FUSE 2; without it, start it with `APPIMAGE_EXTRACT_AND_RUN=1` (used for this test).
+These tests ran on the published files. The AppImage needs FUSE 2; without it, start it with `APPIMAGE_EXTRACT_AND_RUN=1` (used for this test).
 
 electron-builder's `afterPack` step compares every packaged game file with `dist/` and requires the license of FFmpeg. Wine results say nothing certain about native Windows.
 
@@ -66,4 +66,11 @@ A clone in a new folder, with `npm ci` and `capstone` in a new Python environmen
 
 ## Live website
 
-Checked after the release; the results are in this file on the `main` branch.
+28 December 2026, 1.0.0, signed out:
+
+- `node tools/site-check.mjs`: 331 checks passed (every build file byte for byte, the size of all 206 disc files, ranges, 404 and 416 answers without caching, compression). The script in the 1.0.0 tag still expects another port's file list; the one on `main` is corrected.
+- The shared nginx error checker: ok for a script, the game module, an archive and a film.
+- `check-visit.mjs --url` on the live site: 10 of 10 in Chromium, Firefox and WebKit. `check-play.mjs --lang 2 --url`: the first mission to its result, restart, progress kept, 10 of 10 in Chromium.
+- Ready to Play card in English, Dutch, Spanish and German: texts, picture, links; Play opens the language screen.
+- All 10 release files and `SHA256SUMS.txt` downloaded from GitHub and from GitLab: hashes right. The tag is the same commit on both.
+- Not done: an upgrade on the live site (there is no earlier release; it was rehearsed locally).

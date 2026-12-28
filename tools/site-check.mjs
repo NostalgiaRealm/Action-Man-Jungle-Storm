@@ -41,13 +41,13 @@ for (const rel of own) {
 // the disc files: sizes of all, a byte range of a few
 const rel = own.find((r) => /^v\/[^/]+\/game\/files\.json$/.test(r));
 ok(!!rel, 'dist has v/<version>/game/files.json');
-const man = JSON.parse(fs.readFileSync(path.join(local, rel), 'utf8')).files;
+const m = JSON.parse(fs.readFileSync(path.join(local, rel), 'utf8')), man = [...m.common, ...Object.values(m.languages).flatMap((l) => l.files), m.unused];
 const urls = new Map(man.map((f) => [f.url, f.size]));
 let n = 0;
 const list = [...urls];
 for (let k = 0; k < list.length; k += 16) {
   await Promise.all(list.slice(k, k + 16).map(async ([u, size]) => {
-    const r = await fetch(new URL(u, base), { method: 'HEAD' });
+    const r = await fetch(new URL(u, base), { method: 'HEAD', headers: { 'Accept-Encoding': 'identity' } });
     ok(r.status === 200 && Number(r.headers.get('content-length')) === size, `${u}: HEAD ${r.status} length ${r.headers.get('content-length')} (want ${size})`);
     n++;
   }));
@@ -80,7 +80,7 @@ for (const enc of ['identity', 'gzip']) {
     const file = fs.readFileSync(path.join(local, f)), all = await raw(f, { 'Accept-Encoding': enc });
     const zipped = all.h['content-encoding'] === 'gzip';
     ok(all.status === 200 && (zipped ? gunzipSync(all.b) : all.b).equals(file), `${f} (${enc}): 200, ${all.b.length} bytes on the wire`);
-    if (strict && enc === 'gzip') ok(zipped === !f.startsWith('disc/') && (!zipped || /accept-encoding/i.test(all.h.vary || '')), `${f}: gzip ${zipped}, Vary ${all.h.vary}`);
+    if (strict && enc === 'gzip') ok(zipped === !f.endsWith('.avi') && (!zipped || /accept-encoding/i.test(all.h.vary || '')), `${f}: gzip ${zipped}, Vary ${all.h.vary}`);
     if (enc === 'gzip') console.log(`  ${f}: ${file.length} bytes, ${all.b.length} with gzip accepted`);
     const part = await raw(f, { 'Accept-Encoding': 'identity', Range: 'bytes=1000-1999' });
     ok(part.status === 206 && part.h['content-range'] === `bytes 1000-1999/${file.length}` && part.b.equals(file.subarray(1000, 2000)), `${f}: 206 ${part.h['content-range']}`);
