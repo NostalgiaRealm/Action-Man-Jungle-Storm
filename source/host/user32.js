@@ -37,6 +37,7 @@ export function installUser32(m, host) {
   let quitPosted = null;
   let lastMsg = { time: 0, x: 0, y: 0 };
   const keyState = new Uint8Array(256);
+  const hits = new Uint8Array(256);        // GetAsyncKeyState's 'pressed since the last call'
   let cursorX = SW >> 1, cursorY = SH >> 1;
 
   // --- strings ---------------------------------------------------------------------
@@ -860,7 +861,7 @@ export function installUser32(m, host) {
         cursorX = Math.max(0, Math.min(SW - 1, e.x | 0));
         cursorY = Math.max(0, Math.min(SH - 1, e.y | 0));
         const vk = e.button === 2 ? 2 : e.button === 1 ? 4 : 1;
-        if (e.type === 'down') keyState[vk] = 0x80 | ((keyState[vk] ^ 1) & 1);
+        if (e.type === 'down') { keyState[vk] = 0x80 | ((keyState[vk] ^ 1) & 1); hits[vk] = 1; }
         if (e.type === 'up') keyState[vk] &= 1;
         const target = captureWin && W(captureWin) ? W(captureWin) : hitTest(desktop, cursorX, cursorY);
         if (!target) continue;
@@ -884,6 +885,7 @@ export function installUser32(m, host) {
         const vk = e.vk & 0xFF;
         const down = e.type === 'keydown';
         const was = (keyState[vk] & 0x80) !== 0;
+        if (down) hits[vk] = 1;
         if (down) keyState[vk] = 0x80 | (was ? keyState[vk] & 1 : (keyState[vk] ^ 1) & 1); else keyState[vk] &= 1;
         const alt = (keyState[0x12] & 0x80) !== 0 && !(keyState[0x11] & 0x80);
         const hwnd = focusWin || activeWin;
@@ -1417,7 +1419,8 @@ export function installUser32(m, host) {
   });
   m.api(U + 'GetCaretBlinkTime', 0, () => 530);
   m.api(U + 'GetDoubleClickTime', 0, () => 500);
-  m.api(U + 'GetAsyncKeyState', 1, (vk) => (keyState[vk & 0xFF] & 0x80 ? 0x8000 : 0));
+  // bit 0: pressed since the previous call (the game takes Space and Enter from it)
+  m.api(U + 'GetAsyncKeyState', 1, (vk) => { vk &= 0xFF; const r = (keyState[vk] & 0x80 ? 0x8000 : 0) | hits[vk]; hits[vk] = 0; return r; });
   m.api(U + 'GetCursor', 0, () => currentCursor);
   m.api(U + 'IsZoomed', 1, () => 0);
   m.api(U + 'FlashWindow', 2, () => 0);

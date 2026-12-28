@@ -23,8 +23,8 @@ const outDir = path.resolve(opt('out', path.join(ROOT, 'tools/out')));
 const shotPrefix = opt('prefix', 'shot');
 const trace = new Set(String(opt('trace', '')).split(',').filter(Boolean));
 const script = opt('script', null) ? JSON.parse(fs.readFileSync(opt('script'), 'utf8')) : [];
-const clicks = String(opt('clicks', '')).split(';').filter(Boolean).map((s) => s.split(',').map(Number));   // t,x,y
-for (const [t, x, y] of clicks) script.push({ t: t - 60, type: 'move', x, y }, { t, type: 'down', x, y, button: 0 }, { t: t + 90, type: 'up', x, y, button: 0 });
+const clicks = String(opt('clicks', '')).split(';').filter(Boolean).map((s) => s.split(',').map(Number));   // t,x,y[,hold ms]
+for (const [t, x, y, h] of clicks) script.push({ t: t - 60, type: 'move', x, y }, { t, type: 'down', x, y, button: 0 }, { t: t + (h || 90), type: 'up', x, y, button: 0 });
 for (const [t, vk] of String(opt('keys', '')).split(';').filter(Boolean).map((q) => q.split(',').map(Number))) script.push({ t, type: 'keydown', vk, ch: vk === 32 ? 32 : 0 }, { t: t + 80, type: 'keyup', vk });
 const quiet = args.includes('--quiet');
 script.sort((a, b) => a.t - b.t);
