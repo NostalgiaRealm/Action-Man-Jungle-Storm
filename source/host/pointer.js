@@ -20,7 +20,7 @@ export function installPointer(m, host) {
   const abs = (v) => Math.max(1, Math.abs(v));
 
   hook('walk', (self, args, body) => {
-    if (host.traceWalk) host.traceWalk(self);
+    if (host.onWalk) host.onWalk(self);
     host.walkedAt = host.nowMs();
     const a = host.aim, mouse = u32[(u32[APP >> 2] + MOUSE) >> 2];
     if (a.mode !== 'free' && mouse) {

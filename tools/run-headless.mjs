@@ -106,6 +106,7 @@ const platform = {
   sleep: (ms) => advance(Math.max(ms, 1)),
   waitForInput: (ms) => advance(Math.max(0.5, Math.min(ms, nextEventTime() - vt))),
   idle: () => advance(1),
+  firstMission: Number(opt('mission', -1)),       // --mission 0..21: the hangar door opens this mission
   ...(args.includes('--cursor') ? { cursorPicture: (c) => { if (!c || c.rgba) console.log(`[${(vt / 1000).toFixed(3)}] cursor picture ${c ? c.key + ' hot ' + c.hx + ',' + c.hy : 'none'}`); if (c && c.rgba) fs.writeFileSync(path.join(outDir, 'cursor.png'), png(c.w, c.h, c.rgba)); } } : {}),
   // --fps n: the page asks for n pictures a second (pictures between steps, source/host/smooth.js)
   nextPicture: (max) => { const f = Number(opt('fps', 0)); if (!f) return false; const next = (Math.floor(vt * f / 1000 + 1e-6) + 1) * 1000 / f; if (next - vt > max) return false; advance(next - vt); return true; },
@@ -176,7 +177,7 @@ settings.set('reg|HKLM\\SOFTWARE\\JUNGLE STORM|LANGUAGE', 'd:' + LANG);
 settings.set('reg|HKCU\\SOFTWARE\\JUNGLE STORM|LANGUAGE', 'd:' + LANG);
 const game = await createGame({ wasm, meta, codeMap, film: fs.readFileSync(path.join(ROOT, 'tools/film-decoder/film.wasm')), platform, files });
 const { m, host } = game;
-if (trace.has('walk')) { let n = 0; host.traceWalk = (w) => { if (n++ % 15 === 0) console.log(`[${(vt / 1000).toFixed(2)}] walk ${w.toString(16)} aim ${JSON.stringify(host.aim)} at ${m.i32[(w + 0xc0) >> 2]},${m.i32[(w + 0xc4) >> 2]} max ${m.i32[(w + 0x78) >> 2]},${m.i32[(w + 0x7c) >> 2]} speed ${m.i32[(w + 0x80) >> 2]},${m.i32[(w + 0x84) >> 2]} box ${[0x48, 0x4c, 0x50, 0x54].map((o) => m.i32[(w + o) >> 2])} flags ${m.u32[(w + 0xc) >> 2].toString(16)} moved ${m.i32[(w + 0xcc) >> 2]},${m.i32[(w + 0xd0) >> 2]}`); }; }
+if (trace.has('walk')) { let n = 0; host.onWalk = (w) => { if (n++ % 15 === 0) console.log(`[${(vt / 1000).toFixed(2)}] walk ${w.toString(16)} aim ${JSON.stringify(host.aim)} at ${m.i32[(w + 0xc0) >> 2]},${m.i32[(w + 0xc4) >> 2]} max ${m.i32[(w + 0x78) >> 2]},${m.i32[(w + 0x7c) >> 2]} speed ${m.i32[(w + 0x80) >> 2]},${m.i32[(w + 0x84) >> 2]} box ${[0x48, 0x4c, 0x50, 0x54].map((o) => m.i32[(w + o) >> 2])} flags ${m.u32[(w + 0xc) >> 2].toString(16)} moved ${m.i32[(w + 0xcc) >> 2]},${m.i32[(w + 0xd0) >> 2]}`); }; }
 host.traceFiles = trace.has('files');
 host.traceMem = trace.has('mem');
 host.traceDebug = trace.has('debug');
@@ -184,7 +185,7 @@ host.traceWin = trace.has('win');
 host.traceMsg = trace.has('msg');
 host.traceBlt = trace.has('blt');
 host.traceAudio = trace.has('audio');
-if (trace.has('ds')) { host.dsound.events = { push: (e) => console.log(`[${(vt / 1000).toFixed(3)}] ds ${e.what} #${e.id} ${e.file ? e.file.split('\\').pop() : ''} ${JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k]) => !['t', 'id', 'file', 'what'].includes(k))))}`) }; }
+if (trace.has('ds')) { host.dsound.events = { push: (e) => console.log(`[${(vt / 1000).toFixed(3)}]${host.smooth.replaying ? ' BETWEEN' : ''} ds ${e.what} #${e.id} ${e.file ? e.file.split('\\').pop() : ''} ${JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k]) => !['t', 'id', 'file', 'what'].includes(k))))}`) }; }
 host.tracePalette = trace.has('palette');
 const traceFrom = Number(opt('trace-from', 0)) * 1000;   // --trace-from seconds: api trace only after that virtual time
 // --stack-at NAME: at each call of import NAME (after --trace-from) print code addresses found on the stack

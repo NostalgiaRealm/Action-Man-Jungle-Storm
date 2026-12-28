@@ -2,7 +2,7 @@
  "functions": 1300,
  "instructions": 97331,
  "mode_b": 56,
- "wasm_bytes": 1848825,
+ "wasm_bytes": 1848829,
  "problems": {
   "data_refs_outside_functions": [
    "0040db00<-0040daea",

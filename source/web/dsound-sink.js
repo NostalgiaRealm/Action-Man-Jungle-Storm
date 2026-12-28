@@ -1,11 +1,11 @@
-// Web Audio sink for dsound.js (the DirectSound Xtra's buffers), on the page. Taken from the RedCat
+// Web Audio sink for dsound.js (the game's DirectSound buffers), on the page. Taken from the RedCat
 // Spookkasteel port (source/web/audio.js); its level-music exception while skipping is left out. The game side sends plain messages:
 //   { t: 'data', id, bytes, fmt: { channels, rate, bits } }, { t: 'play', id, loop, offset },
 //   { t: 'stop', id }, { t: 'volume', id, v }, { t: 'pan', id, v }, { t: 'frequency', id, hz }, { t: 'free', id },
 //   { t: 'alias', id, of }: buffer `id` has the samples of buffer `of` (a DirectSound duplicate)
 // Volumes and pans are DirectSound values: hundredths of a decibel of attenuation.
 // Samples are kept once: the bytes as sent until the first play, the decoded buffer after it (the
-// bytes are then let go: the music of a world alone is 5 MB of them, 11 MB decoded), and a
+// bytes are then let go: a level's sounds are megabytes), and a
 // duplicate shares its original's instead of holding a copy.
 export function createDsoundSink(AC0, out0) {   // out0: the node to play into (the page's volume), else the speakers
   let ctx = null;
@@ -43,6 +43,9 @@ export function createDsoundSink(AC0, out0) {   // out0: the node to play into (
   let hushing = false;
   const level = (b) => (b.hushed ? 0 : dbGain(b.volume));
   const stop = (b) => { if (b.src) { try { b.src.stop(); } catch (e) { /* already stopped */ } b.src.disconnect(); b.src = null; } };
+  // where a sounding buffer is, in seconds of its own sound
+  const reached = (b) => { const at = b.from + (ctx.currentTime - b.since) * b.src.playbackRate.value, len = b.src.buffer.duration; return b.src.loop ? at % len : at; };
+  let held = false;
   const handlers = {
     data: (msg) => { const b = get(msg.id); b.fmt = msg.fmt; b.pcm = { bytes: msg.bytes, fmt: msg.fmt, buffer: null }; },
     // the samples its original has at this moment; new data for either of them later is that one's alone
@@ -70,22 +73,30 @@ export function createDsoundSink(AC0, out0) {   // out0: the node to play into (
       src.playbackRate.value = b.hz ? b.hz / b.fmt.rate : 1;
       src.connect(b.gain);
       const frame = b.fmt.channels * (b.fmt.bits >> 3);
-      src.start(0, (msg.offset || 0) / frame / b.fmt.rate);
+      const offset = (msg.offset || 0) / frame / b.fmt.rate;
+      if (held) { b.held = { loop: src.loop, offset }; return; }
+      src.start(0, offset);
+      b.from = offset; b.since = ctx.currentTime;
       src.onended = () => { if (b.src === src) b.src = null; };
       b.src = src;
       b.hushed = hushing;
       b.gain.gain.value = level(b);
     },
-    stop: (msg) => stop(get(msg.id)),
+    stop: (msg) => { const b = get(msg.id); b.held = null; stop(b); },
     volume: (msg) => { const b = get(msg.id); b.volume = msg.v; if (b.gain) b.gain.gain.value = level(b); },
     pan: (msg) => { const b = get(msg.id); b.pan = msg.v; applyPan(b); },
-    frequency: (msg) => { const b = get(msg.id); b.hz = msg.hz; if (b.src) b.src.playbackRate.value = msg.hz / b.fmt.rate; },
+    frequency: (msg) => { const b = get(msg.id); if (b.src) { b.from = reached(b); b.since = ctx.currentTime; } b.hz = msg.hz; if (b.src) b.src.playbackRate.value = msg.hz / b.fmt.rate; },
     free: (msg) => { const b = bufs.get(msg.id); if (b) { stop(b); bufs.delete(msg.id); } },
   };
   return {
     handle: (msg) => { const h = handlers[msg.t]; if (h) h(msg); },
-    resume: () => { ensure(); if (ctx.state === 'suspended') ctx.resume().catch(() => {}); },
-    suspend: () => { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); },          // (Firefox rejects a suspend that is still pending when the page is left)
+    /** Pause and go on: every sound stops and starts again later at the point it had reached. */
+    hold: (on) => {
+      if (on === held || !ctx) { held = on; return; }
+      if (on) for (const b of bufs.values()) if (b.src) { const at = reached(b), loop = b.src.loop, len = b.src.buffer.duration; stop(b); if (at < len) b.held = { loop, offset: at }; }
+      held = on;
+      if (!on) for (const [id, b] of bufs) if (b.held) { const { loop, offset } = b.held; b.held = null; handlers.play({ id, loop, offset: Math.round(offset * b.fmt.rate) * b.fmt.channels * (b.fmt.bits >> 3) }); }
+    },
     setMasterVolume: (v) => { masterVolume = v; if (master) master.gain.value = v; },
     hush: (on) => {
       hushing = !!on;
@@ -101,6 +112,6 @@ export function createDsoundSink(AC0, out0) {   // out0: the node to play into (
       for (const b of bufs.values()) { const p = b.pcm; if (!p || seen.has(p)) continue; seen.add(p); if (p.bytes) raw += p.bytes.length; if (p.buffer) decoded += p.buffer.length * p.buffer.numberOfChannels * 4; }
       return { buffers: bufs.size, rawKB: Math.round(raw / 1024), decodedKB: Math.round(decoded / 1024) };
     },
-    reset: () => { for (const b of bufs.values()) { stop(b); if (b.gain) b.gain.disconnect(); } bufs.clear(); },
+    reset: () => { held = false; for (const b of bufs.values()) { stop(b); if (b.gain) b.gain.disconnect(); } bufs.clear(); },
   };
 }

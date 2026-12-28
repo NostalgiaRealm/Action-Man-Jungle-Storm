@@ -6,13 +6,14 @@
 // docs/recompiler.md, "Pictures between steps". The functions are hooked by tools/recomp/build.py (HOOKS).
 import { hookOf } from './hooks.js';
 
-const SPRITE_BYTES = 0xA0;
+const SPRITE_BYTES = 0xA0, ANIMATION = 0x44b51c, SOUND_SPOT = 0x44bddc;
+// the last two: classes of scenery by their table of functions, moving pictures and places that only sound (FUN_00436520)
 const FAR = 96;                                        // a step this long (pixels) is a jump, not a movement
 const QPC_START = 0x452228, QPC_PERIOD = 0x452238, QPC_ON = 0x452224;
 const TICKS_PER_MS = 1000;
 
 export function installSmooth(m, host) {
-  const { u8, u16, u32, i32 } = m;
+  const { u8, u32, i32 } = m;
   const hooks = m.meta.hooks;
   const st = host.smooth = { on: true, ready: false, inStep: false, replaying: false, steps: 0, pictures: 0, cost: 2, direct: 0 };
   let items = [], shown = false, layer = 0, back = null, before = null;
@@ -23,27 +24,29 @@ export function installSmooth(m, host) {
   const recording = () => st.on && st.inStep && !st.replaying;
   const backOf = (addr) => { const s = m.objects.get(addr); if (s && s.width === 640 && s.height === 480) back = s; return s; };
 
-  // --- pixels drawn by code that is not replayed: kept as runs of changed pixels ---
-  const words = () => (back ? u16.subarray(back.ptr >> 1, (back.ptr >> 1) + 640 * 480) : null);
-  const keep = (y0) => { const w = words(); if (!w) return false; if (!before) before = new Uint16Array(640 * 480); before.set(w.subarray(y0 * 640), y0 * 640); return true; };
-  const changed = (y0) => {
-    const w = words(), runs = [];
-    for (let y = y0; y < 480; y++) {
-      for (let k = y * 640, e = k + 640; k < e;) {
-        if (w[k] === before[k]) { k++; continue; }
-        let q = k + 1, same = 0;
-        for (; q < e && same < 8; q++) same = w[q] === before[q] ? same + 1 : 0;   // short equal pieces stay in the run
-        runs.push(k, w.slice(k, q - same)); k = q;
-      }
-    }
-    return runs;
+  // --- pixels drawn by code that is not replayed (rain, snow, flashes, the status bar): kept as pairs of pixels ---
+  const PAIRS = 320 * 480;
+  const pairs = () => (back ? u32.subarray(back.ptr >> 2, (back.ptr >> 2) + PAIRS) : null);
+  const pool = [];                                     // buffers used again every step
+  let used = 0;
+  const pixelsOf = (y0, body) => {
+    const w = pairs();
+    if (!w || back.ptr & 3) return body();
+    if (!before) before = new Uint32Array(PAIRS);
+    before.set(w.subarray(y0 * 320), y0 * 320);
+    const r = body(), it = pool[used] || (pool[used] = { k: 'pixels', n: 0, at: new Uint32Array(PAIRS), v: new Uint32Array(PAIRS) });
+    const { at, v } = it, old = before;
+    let n = 0;
+    for (let k = y0 * 320; k < PAIRS; k++) { const c = w[k]; if (c !== old[k]) { at[n] = k; v[n++] = c; } }
+    it.n = n;
+    if (n) { items.push(it); used++; }
+    return r;
   };
-  const pixelsOf = (y0, body) => { if (!keep(y0)) return body(); const r = body(); const runs = changed(y0); if (runs.length) items.push({ k: 'pixels', runs }); return r; };
 
   // --- the step ---
   hook('step', (self, args, body) => {
     prevCam = cam; cam = new Map(); prevPos = pos; pos = new Map();
-    items = []; layer = 0; st.ready = false; st.inStep = true;
+    items = []; used = 0; layer = 0; st.ready = false; st.inStep = true;
     try { body(); } finally { st.inStep = false; }
     st.steps++;
     return 0;
@@ -55,7 +58,10 @@ export function installSmooth(m, host) {
   });
   hook('layer', (self, args, body) => { if (recording()) layer = self; return body(); });
   hook('tile', (self, args, body) => {
-    if (recording()) { if (!cam.has(layer)) cam.set(layer, [args[5] | 0, args[6] | 0]); items.push({ k: 'tile', layer, self, args }); }
+    if (recording()) { if (!cam.has(layer)) cam.set(layer, [args[5] | 0, args[6] | 0]); 
+      const o = u32[(self + 4) >> 2], moving = o && u32[o >> 2] === ANIMATION;
+      if (!o || u32[o >> 2] !== SOUND_SPOT) items.push({ k: 'tile', layer, self, args, o: moving ? o : 0, was: moving ? u8.slice(o + 0x10, o + 0x1c) : null });
+    }
     return body();
   });
   hook('sprite', (self, args, body) => {
@@ -117,12 +123,20 @@ export function installSmooth(m, host) {
     }
     try {
       for (const it of items) {
-        if (it.k === 'pixels') { const w = words(); for (let k = 0; k < it.runs.length; k += 2) w.set(it.runs[k + 1], it.runs[k]); continue; }
+        if (it.k === 'pixels') { const w = pairs(), { at, v, n } = it; for (let k = 0; k < n; k++) w[at[k]] = v[k]; continue; }
         if (it.k === 'call') { m.call(it.addr, it.args, it.self); continue; }
         const [cx, cy] = cams.get(it.layer);
         const args = it.args.slice();
         args[5] += cx; args[6] += cy; args[7] += cx; args[8] += cy;
-        if (it.k === 'tile') { m.call(hooks.sm_tile.addr, args, it.self); continue; }
+        if (it.k === 'tile') {
+          if (!it.o) { m.call(hooks.sm_tile.addr, args, it.self); continue; }
+          // moving scenery counts its pictures and starts its sound while it is drawn (FUN_004016d0, FUN_004019e0)
+          const live = u8.slice(it.o + 0x10, it.o + 0x1c);
+          u8.set(it.was, it.o + 0x10); u8[it.o + 0x10] = u8[it.o + 0x11] = 0;      // 0x10: its sound; none in between
+          m.call(hooks.sm_tile.addr, args, it.self);
+          u8.set(live, it.o + 0x10);
+          continue;
+        }
         const live = u8.slice(it.self, it.self + SPRITE_BYTES);
         const d = travel(it.p, it.from);
         u8.set(it.bytes, it.self);

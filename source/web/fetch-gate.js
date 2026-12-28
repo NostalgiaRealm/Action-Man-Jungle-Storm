@@ -138,6 +138,19 @@ export const bytesOf = (size) => async (r) => {
   const b = new Uint8Array(await r.arrayBuffer());
   return b.length < (size ?? (r.headers.get('Content-Encoding') ? 0 : Number(r.headers.get('Content-Length')))) ? SHORT : b;
 };
+/** The same, telling how far it is: onProgress(bytes so far). */
+export const streamOf = (size, onProgress) => async (r) => {
+  const out = new Uint8Array(size), reader = r.body.getReader();
+  let at = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (at + value.length > size) throw new HttpError(r.url, r.status, `more than ${size} bytes`);
+    out.set(value, at); at += value.length;
+    onProgress(at);
+  }
+  return at < size ? SHORT : out;
+};
 /** A list. One that ends early does not parse. */
 export async function jsonOf(r) {
   const text = await r.text();
