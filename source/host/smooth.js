@@ -4,6 +4,8 @@
 // camera and the objects part of the way from the previous step. Objects are linked by their address in the game,
 // never by drawing order. Nothing the game keeps is changed: an object's bytes are put back after its call.
 // docs/recompiler.md, "Pictures between steps". The functions are hooked by tools/recomp/build.py (HOOKS).
+import { hookOf } from './hooks.js';
+
 const SPRITE_BYTES = 0xA0;
 const FAR = 96;                                        // a step this long (pixels) is a jump, not a movement
 const QPC_START = 0x452228, QPC_PERIOD = 0x452238, QPC_ON = 0x452224;
@@ -17,16 +19,7 @@ export function installSmooth(m, host) {
   let prevCam = new Map(), cam = new Map(), prevPos = new Map(), pos = new Map();
   let stepAt = 0;
 
-  const hook = (name, fn) => {
-    const h = hooks['sm_' + name];
-    const n = h.pop >> 2;
-    m.bindRaw('hook!sm_' + name, h.pop, (esp, ecx, edx) => {
-      const args = new Array(n);
-      for (let k = 0; k < n; k++) args[k] = u32[(esp + 4 + k * 4) >> 2];
-      return fn(ecx, args, () => m.call(h.addr, args, ecx, edx), h.addr);
-    });
-    m.bound.add('hook!sm_' + name);
-  };
+  const hook = hookOf(m);
   const recording = () => st.on && st.inStep && !st.replaying;
   const backOf = (addr) => { const s = m.objects.get(addr); if (s && s.width === 640 && s.height === 480) back = s; return s; };
 
@@ -86,6 +79,7 @@ export function installSmooth(m, host) {
   hook('hud', (self, args, body) => (recording() ? pixelsOf(396, body) : body()));
   // FUN_0043a6b0: waits for the step's time (the limiter), then copies the finished picture to the screen
   hook('show', (self, args, body) => {
+    host.cursorShown(true);
     if (!recording()) return body();
     st.ready = items.length > 1 && !!back;
     shown = false;

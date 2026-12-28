@@ -11,6 +11,7 @@ import { installEh } from './eh.js';
 import { installExtra } from './extra.js';
 import { installDsound } from './dsound.js';
 import { installSmooth } from './smooth.js';
+import { installPointer } from './pointer.js';
 import { installDdraw } from './ddraw.js';
 import { installFilm, loadFilmDecoder } from './film.js';
 import { installGameApis } from './game.js';
@@ -91,6 +92,8 @@ export async function createGame({ wasm, meta, codeMap, film, platform, files, o
   installFilm(m, host, await loadFilmDecoder(film));
   installGameApis(m, host);
   host.nextPicture = platform.nextPicture || (() => false);
+  host.cursorPicture = platform.cursorPicture || null;
+  installPointer(m, host);
   installSmooth(m, host);
 
   const unbound = Object.values(meta.thunks).filter((n) => !m.bound.has(n));

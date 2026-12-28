@@ -26,6 +26,8 @@ const script = opt('script', null) ? JSON.parse(fs.readFileSync(opt('script'), '
 const clicks = String(opt('clicks', '')).split(';').filter(Boolean).map((s) => s.split(',').map(Number));   // t,x,y[,hold ms]
 for (const [t, x, y, h] of clicks) script.push({ t: t - 60, type: 'move', x, y }, { t, type: 'down', x, y, button: 0 }, { t: t + (h || 90), type: 'up', x, y, button: 0 });
 for (const [t, vk] of String(opt('keys', '')).split(';').filter(Boolean).map((q) => q.split(',').map(Number))) script.push({ t, type: 'keydown', vk, ch: vk === 32 ? 32 : 0 }, { t: t + 80, type: 'keyup', vk });
+// --aims "t,mode,x,y;…": at (go to a point), by (a direction), free, none (source/host/pointer.js)
+for (const [t, mode, x, y] of String(opt('aims', '')).split(';').filter(Boolean).map((q) => q.split(','))) script.push({ t: Number(t), type: 'aim', mode, x: Number(x) || 0, y: Number(y) || 0 });
 const quiet = args.includes('--quiet');
 script.sort((a, b) => a.t - b.t);
 fs.mkdirSync(outDir, { recursive: true });
@@ -84,10 +86,11 @@ const text = {
   },
 };
 
+const readLog = [];                       // --reads FILE: every piece fetched, as JSON
 const fileReader = (p) => {
   const size = fs.statSync(p).size;
   let fd = null;
-  return { size, reader: new RangeReader(size, (off, len) => { if (fd === null) fd = fs.openSync(p, 'r'); const b = Buffer.alloc(len); fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, len); }) };
+  return { size, reader: new RangeReader(size, (off, len) => { if (opt('reads', '')) readLog.push([vt, path.relative(DISC, p), off, len]); if (fd === null) fd = fs.openSync(p, 'r'); const b = Buffer.alloc(len); fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, len); }) };
 };
 const settingsFile = path.join(outDir, 'settings.json');
 const savedDir = path.join(outDir, 'saved');
@@ -103,6 +106,7 @@ const platform = {
   sleep: (ms) => advance(Math.max(ms, 1)),
   waitForInput: (ms) => advance(Math.max(0.5, Math.min(ms, nextEventTime() - vt))),
   idle: () => advance(1),
+  ...(args.includes('--cursor') ? { cursorPicture: (c) => { if (!c || c.rgba) console.log(`[${(vt / 1000).toFixed(3)}] cursor picture ${c ? c.key + ' hot ' + c.hx + ',' + c.hy : 'none'}`); if (c && c.rgba) fs.writeFileSync(path.join(outDir, 'cursor.png'), png(c.w, c.h, c.rgba)); } } : {}),
   // --fps n: the page asks for n pictures a second (pictures between steps, source/host/smooth.js)
   nextPicture: (max) => { const f = Number(opt('fps', 0)); if (!f) return false; const next = (Math.floor(vt * f / 1000 + 1e-6) + 1) * 1000 / f; if (next - vt > max) return false; advance(next - vt); return true; },
   wake: () => {},
@@ -172,6 +176,7 @@ settings.set('reg|HKLM\\SOFTWARE\\JUNGLE STORM|LANGUAGE', 'd:' + LANG);
 settings.set('reg|HKCU\\SOFTWARE\\JUNGLE STORM|LANGUAGE', 'd:' + LANG);
 const game = await createGame({ wasm, meta, codeMap, film: fs.readFileSync(path.join(ROOT, 'tools/film-decoder/film.wasm')), platform, files });
 const { m, host } = game;
+if (trace.has('walk')) { let n = 0; host.traceWalk = (w) => { if (n++ % 15 === 0) console.log(`[${(vt / 1000).toFixed(2)}] walk ${w.toString(16)} aim ${JSON.stringify(host.aim)} at ${m.i32[(w + 0xc0) >> 2]},${m.i32[(w + 0xc4) >> 2]} max ${m.i32[(w + 0x78) >> 2]},${m.i32[(w + 0x7c) >> 2]} speed ${m.i32[(w + 0x80) >> 2]},${m.i32[(w + 0x84) >> 2]} box ${[0x48, 0x4c, 0x50, 0x54].map((o) => m.i32[(w + o) >> 2])} flags ${m.u32[(w + 0xc) >> 2].toString(16)} moved ${m.i32[(w + 0xcc) >> 2]},${m.i32[(w + 0xd0) >> 2]}`); }; }
 host.traceFiles = trace.has('files');
 host.traceMem = trace.has('mem');
 host.traceDebug = trace.has('debug');
@@ -265,6 +270,7 @@ const apiCounts = new Map();
 if (trace.has('count')) m.traceApi = (id) => apiCounts.set(m.thunkNames[id], (apiCounts.get(m.thunkNames[id]) || 0) + 1);
 
 const t0 = Date.now();
+if (opt('reads', '')) process.on('exit', () => fs.writeFileSync(opt('reads'), JSON.stringify(readLog)));
 let exit = null;
 try {
   exit = game.run();

@@ -852,14 +852,16 @@ export function installUser32(m, host) {
   // --- input -----------------------------------------------------------------------
   let lastClick = { time: -1e9, x: 0, y: 0, hwnd: 0, button: 0 };
   const mouseKeys = () => (keyState[1] & 0x80 ? 1 : 0) | (keyState[2] & 0x80 ? 2 : 0) | (keyState[0x10] & 0x80 ? 4 : 0) | (keyState[0x11] & 0x80 ? 8 : 0) | (keyState[4] & 0x80 ? 0x10 : 0);
+  host.placeCursor = (x, y) => { cursorX = x; cursorY = y; };
   const pumpInput = () => {
     const events = host.input.poll();
     if (!events) return;
     for (const e of events) {
       const time = host.nowMs() >>> 0;
-      if (e.type === 'move' || e.type === 'down' || e.type === 'up') {
-        cursorX = Math.max(0, Math.min(SW - 1, e.x | 0));
-        cursorY = Math.max(0, Math.min(SH - 1, e.y | 0));
+      if (e.type === 'aim') host.aim = { mode: e.mode, x: e.x, y: e.y };        // pointer.js
+      else if (e.type === 'slide') { cursorX = Math.max(0, Math.min(SW - 1, cursorX + e.x)); cursorY = Math.max(0, Math.min(SH - 1, cursorY + e.y)); }
+      else if (e.type === 'move' || e.type === 'down' || e.type === 'up') {
+        if (e.x >= 0) { cursorX = Math.min(SW - 1, e.x | 0); cursorY = Math.max(0, Math.min(SH - 1, e.y | 0)); }   // below 0: a button pressed where the pointer is
         const vk = e.button === 2 ? 2 : e.button === 1 ? 4 : 1;
         if (e.type === 'down') { keyState[vk] = 0x80 | ((keyState[vk] ^ 1) & 1); hits[vk] = 1; }
         if (e.type === 'up') keyState[vk] &= 1;

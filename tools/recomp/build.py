@@ -290,7 +290,8 @@ def ctx_math_pow2(ctx):
 
 # Functions of the level's drawing that source/host/smooth.js listens to; their own code stays and runs from there.
 HOOKS = {0x4107c0: 'step', 0x411b90: 'ground', 0x421f90: 'layer', 0x421850: 'tile', 0x42b5a0: 'sprite', 0x43a620: 'effects',
-         0x43a5e0: 'weather', 0x42eb60: 'hud', 0x43a6b0: 'show'}
+         0x43a5e0: 'weather', 0x42eb60: 'hud', 0x43a6b0: 'show',
+         0x436f50: 'walk', 0x40d6f0: 'cursor'}
 MODULES = [
     # id in original-game-decompiled/decompiled, file under original/disc, name, relocate?
     ('game__Jstorm.exe', 'Install/Jstorm.exe', 'JSTORM', False),
