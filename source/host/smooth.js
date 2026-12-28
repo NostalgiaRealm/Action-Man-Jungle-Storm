@@ -97,6 +97,9 @@ export function installSmooth(m, host) {
       // no time for a picture in between: this step's own picture, as the original shows it
       if (st.ready && !shown) { st.direct++; host.ddraw.showSurface(back); }
       st.ready = false;
+      // a list is good for one picture: after the last step of a mission its objects are gone, and the doors of the
+      // result screen are shown within the same step (FUN_0041a2f0)
+      items = []; used = 0;
       stepAt = host.nowMs();
     }
   });

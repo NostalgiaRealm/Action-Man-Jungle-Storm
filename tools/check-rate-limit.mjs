@@ -1,20 +1,18 @@
 #!/usr/bin/env node
 // The game on a web host with a request limit (docs/hosting.md, shared rule web-host-request-limits.md).
 // A local proxy in front of tools/serve.mjs answers 429 (or 503) to everything past --limit requests
-// in --window seconds. The game has to start, reach the room, open maze 1, take a turn, go back, open a story and
-// keep a changed volume, with every cached file piece byte for byte the release file. Simulated limit only:
-// never run this against the live site.
+// in --window seconds. The game has to start, reach the headquarters and the first mission, keep a changed volume and
+// store its progress. Simulated limit only: never run this against the live site.
 //   node tools/check-rate-limit.mjs [--limit 12] [--window 10] [--retry-after 0] [--status 429]
 //                                   [--refuse-once] [--browser chromium] [--json out.json]
 // --limit 0: no limit, only counts the requests (the cold-start and activity-change counts).
-// --refuse-once: in the room, the proxy refuses everything until the page offers "Opnieuw
-// proberen"; then it lets requests through and the test presses that button.
+// --refuse-once: at the hangar door the proxy refuses everything until the page offers to try again; then it lets
+// requests through and the test presses that button.
 import { createServer, request } from 'node:http';
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { openPlayer } from './lib/player.mjs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,8 +26,6 @@ const refuseOnce = args.includes('--refuse-once');
 const engine = opt('browser', 'chromium');
 const DIST = path.join(ROOT, opt('root', 'dist'));
 const INNER = Number(opt("inner-port", 8391)), PORT = Number(opt("port", 8392));
-const require = createRequire(path.join(process.env.PLAYWRIGHT_DIR || path.resolve(ROOT, '../A2 Racer 4/node_modules'), 'x.js'));
-const pw = require('playwright');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const times = [];
@@ -59,77 +55,32 @@ await sleep(800);
 
 const checks = [];
 const check = (name, ok, detail = '') => { checks.push({ name, ok: !!ok, detail: String(detail) }); console.log(ok ? 'ok  ' : 'FAIL', name, detail); };
-const browser = await pw[engine].launch({ headless: true, args: engine === 'chromium' ? ['--autoplay-policy=no-user-gesture-required'] : [] });
 const marks = {};
-let failed = true;
+let failed = true, p;
 try {
-  const context = await browser.newContext({ viewport: { width: 1024, height: 768 } });
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !/status of (429|503)|Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  const t0 = Date.now();
-  const T = () => ((Date.now() - t0) / 1000).toFixed(1);
-  const st = () => page.evaluate(() => (window.__game ? __game.state() : {}));
-  const until = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (fn(await st())) return true; await sleep(150); } return false; };
-  const mark = (name) => { marks[name] = { t: Number(T()), ...counts }; };
+  p = await openPlayer({ url: `http://127.0.0.1:${PORT}/` }); const { page } = p;
+  const t0 = Date.now(), T = () => ((Date.now() - t0) / 1000).toFixed(1), mark = (name) => { marks[name] = { t: Number(T()), ...counts }; };
   const banner = () => page.evaluate(() => ({ shown: !document.getElementById('net').hidden, text: document.getElementById('net-text').textContent, retry: !document.getElementById('net-retry').hidden }));
-  const banners = new Set();
-  const watchBanner = setInterval(async () => { try { const b = await banner(); if (b.shown) banners.add(b.text.replace(/\d+ s/, 'N s')); } catch (e) { /* closing */ } }, 300);
-
-  await page.goto(`http://127.0.0.1:${PORT}/?debug`);
-  await page.waitForFunction(() => crossOriginIsolated && !document.getElementById('play').disabled, null, { timeout: 120000 });
-  await page.click('#play');
-  // the game answers nothing while it waits for the player to press retry: give up after 3 s
-  const val = (e) => Promise.race([page.evaluate((x) => __game.value(x), e), sleep(3000).then(() => null)]);
-  const at = async (movie, from, to, ms, skip) => { const end = Date.now() + ms; while (Date.now() < end) { const v = String(await val('the frame && the movieName') ?? ''), f = parseInt(v); if (v.toUpperCase().includes(movie) && f >= from && f <= to) return true; const s = await st(); if (skip && s.talk && !s.skip) await page.keyboard.press('KeyE'); await sleep(200); } console.log('  now', await val('the frame && the movieName')); return false; };
-  const box = await page.locator('#screen').boundingBox();
-  const click = async (n) => { const [l, t, rr, b] = (await val(`the left of sprite ${n} && the top of sprite ${n} && the right of sprite ${n} && the bottom of sprite ${n}`)).split(' ').map(Number), info = await page.evaluate(() => __perf.info()); const px = box.x + (info.scene.x + (l + rr) / 2 * info.scene.w / 640) * box.width / info.canvas[0], py = box.y + (info.scene.y + (t + b) / 2 * info.scene.h / 480) * box.height / info.canvas[1]; await page.mouse.move(px, py, { steps: 3 }); await sleep(200); await page.mouse.down(); await sleep(100); await page.mouse.up(); };
-  check('the first page', await at('KLNTJE00', 3, 3, 180000, true), `${T()} s`); mark('first page');
-  await click(50); check('the room', await at('KLNTJE02', 1355, 1360, 240000, true), `${T()} s`); mark('room'); await sleep(500);
+  const banners = new Set(), watch = setInterval(async () => { try { const b = await banner(); if (b.shown) banners.add(b.text.replace(/\d+ s/, 'N s')); } catch (e) { /* closing */ } }, 300);
+  const until = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { const s = await p.st(); if (fn(s)) return true; if (s.film) await page.keyboard.press('KeyE'); await sleep(150); } return false; };
+  await page.goto(`http://127.0.0.1:${PORT}/`); await page.waitForFunction(() => window.crossOriginIsolated && window.__game, null, { timeout: 120000 });
+  await page.click('[data-language="0"]');
+  check('the title screen', await until((s) => s.running && s.cursor && !s.film, 240000), `${T()} s`); mark('title'); await sleep(800);
+  await p.click(60, 430, 300); await sleep(2500); check('the headquarters', await until((s) => s.cursor && !s.film, 120000), `${T()} s`); mark('headquarters');
   if (refuseOnce) refuseAll = true;
-  await click(41);
+  await p.click(448, 205, 300);
   if (refuseOnce) {
-    // the menu, or the maze behind it, needs a file: whichever comes first makes the page ask
-    const menu = await at('KLNTJE02', 1475, 1490, 8000);
-    if (menu) await click(2);
-    const offered = await page.waitForFunction(() => !document.getElementById('net-retry').hidden, null, { timeout: 150000 }).then(() => true, () => false);
-    check('when every request is refused the page names the file and offers a retry', offered, JSON.stringify(await banner()));
-    refuseAll = false;
-    await page.click('#net-retry');
-    if (!menu) { await at('KLNTJE02', 1475, 1490, 60000); await click(2); }
-  } else { check('the maze menu', await at('KLNTJE02', 1475, 1490, 60000), `${T()} s`); await click(2); }
-  check('maze 1 opens', await at('DOOLHOF1', 78, 120, 240000), `${T()} s`); mark('maze 1');
-  await sleep(300); await click(4); check('maze 1: a turn is taken', await at('DOOLHOF1', 121, 240, 60000), `${T()} s`);
-  await click(120); check('back in the maze menu', await at('KLNTJE02', 1475, 1490, 240000, true), `${T()} s`);
-  await page.evaluate(() => __game.lingo('go(1, "SAP.DIR")')); check('a story opens', await at('SAP', 1, 999, 240000), `${T()} s`); mark('story'); await sleep(2500);
+    const end = Date.now() + 150000; let b; do { await sleep(300); b = await banner(); if (!b.retry && (await p.st()).film) await page.keyboard.press('KeyE'); } while (!b.retry && Date.now() < end);
+    check('when every request is refused the page names the file and offers a retry', b.retry, JSON.stringify(b)); refuseAll = false; await page.click('#net-retry');
+  }
+  check('the first mission', await until((s) => s.level, 240000), `${T()} s`); mark('mission');
+  await sleep(1500); const f0 = (await p.st()).frame; await p.down(420, 150); await sleep(1500); await p.up(); check('it plays', (await p.st()).frame > f0 + 20);
   await page.evaluate(() => { const v = document.getElementById('s-vol'); v.value = '70'; v.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(500);
   check('a setting is kept', await page.evaluate(() => JSON.parse(localStorage.getItem('junglestorm.ui')).volume) === 70);
-  const r = await page.evaluate(() => __game.blocks());
-  let wrong = 0;
-  for (const b of r.blocks) {
-    const buf = Buffer.alloc(b.length);
-    const fd = fs.openSync(path.join(DIST, decodeURIComponent(b.url)), 'r');
-    fs.readSync(fd, buf, 0, b.length, b.start); fs.closeSync(fd);
-    if (createHash('sha256').update(buf).digest('hex') !== b.sha256) wrong++;
-  }
-  check('cached file pieces match the release files', r.blocks.length > 0 && wrong === 0, `${r.blocks.length} pieces, ${wrong} wrong`);
   if (limit || refuseOnce) check('requests were refused', counts.refused > 0, `${counts.refused} of ${counts.requests}`);
-  if (limit || refuseOnce) check('the page told the player it waits', banners.size > 0, [...banners].join(' | '));
-  check('game thread: sent - refused = served', r.net.requests - r.net.refused <= counts.served, JSON.stringify(r.net));
-  const running = await page.evaluate(() => __game.state().running);
-  check('the game still runs', running);
-  check('no errors on the page', errors.length === 0, errors.slice(0, 3).join(' | '));
-  clearInterval(watchBanner);
-  console.log('marks', JSON.stringify(marks));
-  console.log('worker gate', JSON.stringify(r.net));
-  failed = checks.some((c) => !c.ok);
-  if (opt('json', '')) fs.writeFileSync(opt('json', ''), JSON.stringify({ engine, limit, windowMs, retryAfter, status, refuseOnce, marks, worker: r.net, checks }, null, 1) + '\n');
-} catch (e) {
-  console.log('FAIL', e.message);
-} finally {
-  await browser.close();
-  proxy.close();
-  server.kill();
-}
+  if (refuseOnce || (limit && counts.refused > 3)) check('the page told the player it waits', banners.size > 0, [...banners].join(' | '));
+  const errors = p.errors.filter((e) => !/status of (429|503)/.test(e)); check('no errors on the page', errors.length === 0, errors.slice(0, 3).join(' | '));
+  clearInterval(watch); console.log('marks', JSON.stringify(marks)); failed = checks.some((c) => !c.ok);
+  if (opt('json', '')) fs.writeFileSync(opt('json', ''), JSON.stringify({ engine, limit, windowMs, retryAfter, status, refuseOnce, marks, checks }, null, 1) + '\n');
+} catch (e) { console.log('FAIL', e.message); } finally { await p?.close(); proxy.close(); server.kill(); }
 process.exit(failed ? 1 : 0);

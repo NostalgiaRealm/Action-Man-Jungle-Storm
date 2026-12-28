@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Drives the Windows app over CDP (started with --remote-debugging-port) for tools/check-wine.sh:
-//   play:   maze 1 and the six-piece jigsaw, volume 70 %; then the window closes (a normal exit)
-//   verify: after a restart: the setting is there, the room opens
+//   play:   the first mission, volume 70 %; then the window closes (a normal exit)
+//   verify: after a restart: setting and progress are there, the headquarters open
 //   node tools/check-wine-play.mjs PORT play|verify OUT_DIR
 import { pw, results, sleep } from './lib/player.mjs';
 import { firstVisit, secondVisit, start } from './lib/desktop-play.mjs';

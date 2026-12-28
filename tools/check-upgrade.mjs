@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
+import { progress } from './lib/desktop-play.mjs';
 import { ROOT, openPlayer, results, opt, sleep } from './lib/player.mjs';
 
 const engine = opt('browser', 'chromium'), port = Number(opt('port', 8480));
@@ -47,32 +48,33 @@ const judge = (name, rs, { version, old }) => {
 const profile = (n) => path.join(OUT, 'profile-' + n);
 const open = async (n) => { const p = await openPlayer({ url, engine, profile: profile(n), out: OUT, log }); return p; };
 const release = (p) => p.page.evaluate(() => /v\/([^/]+)\/src\/web\/main\.js/.exec([...document.scripts].map((s) => s.src).join(' '))[1]);
-/** Opens a movie, waits for its frames, plays a moment, and goes back to the room with its leave button. */
-const part = async (p, movie, from, to, leave, what) => { await p.lingo(`go(1, "${movie}.DIR")`); await p.at_(movie, from, to, 60000); await sleep(2000); check(what, (await p.where()).movie === movie, JSON.stringify(await p.where())); await p.sprite(leave); for (let k = 0; k < 200 && (await p.where()).movie !== 'KLNTJE02'; k++) await sleep(150); await p.lingo('go(1354, "Klntje02.dir")'); await p.at_('KLNTJE02', 1355, 1360); };
+const boot = (p) => p.headquarters(0);
+/** The mission behind the door, or a shooting range, and out again. */
+const mission = async (p, what) => { await p.mission(); await sleep(1500); const f = (await p.st()).frame; await p.down(420, 150); await sleep(1200); await p.up(); check(what, (await p.st()).frame > f + 20); await p.page.keyboard.press('Escape'); await sleep(900); await p.click(210, 200); await sleep(2500); await p.films(); await sleep(800); };
+const range = async (p, y, what) => { await p.click(255, 125, 300); await sleep(2500); await p.films(); await p.click(576, y, 300); await sleep(3500); await p.films(); const f = (await p.st()).frame; await sleep(1500); check(what, (await p.st()).running && (await p.st()).frame > f, JSON.stringify(await p.st().then((s) => ({ frame: s.frame, cursor: s.cursor })))); await p.shot('range-' + y); };
 const volume = (p, v) => p.page.evaluate((x) => { const e = document.getElementById('s-vol'); e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); }, String(v));
 const kept = (p) => p.page.evaluate(() => JSON.parse(localStorage.getItem('junglestorm.ui') || '{}').volume);
 try {
-  const a = await open('returning'); await a.boot(); check('the old build runs', await release(a) === oldVersion, oldVersion);
-  await volume(a, 70); await part(a, 'DOOLHOF1', 78, 120, 120, 'returning, before: maze 1 plays'); check('returning, before: a setting is stored', await kept(a) === 70); await a.close();
-  const b = await open('tab'); await b.boot(); judge('before', phase(), {});
-  const one = path.join(SITE, 'disc/KLOONTJE/KLNTJE02.DIR'), t0 = fs.statSync(one).mtimeMs;
+  const a = await open('returning'); await boot(a); check('the old build runs', await release(a) === oldVersion, oldVersion);
+  await volume(a, 70); await mission(a, 'returning, before: the first mission plays'); check('returning, before: a setting is stored', await kept(a) === 70); const was = JSON.stringify(await progress(a)); check('returning, before: progress is stored', was !== 'null', was); await a.close();
+  const b = await open('tab'); await boot(b); const first = phase(); judge('before', first, {}); const had = new Set(first.filter((r) => r.status === 200).map(rel));
+  const one = path.join(SITE, 'disc/GameData/Range0001.rfd'), t0 = fs.statSync(one).mtimeMs;
   execFileSync('bash', [path.join(ROOT, 'deploy/deploy-site.sh')], { encoding: 'utf8', env: { ...process.env, JUNGLESTORM_DEPLOY_LOCAL: SITE } });
   check('switch: both releases are on the site, disc files keep their validators', fs.existsSync(path.join(SITE, 'v', oldVersion)) && fs.existsSync(path.join(SITE, 'v', VERSION)) && fs.statSync(one).mtimeMs === t0);
-  await part(b, 'DOOLHOF2', 76, 9999, 30, 'open tab: a maze not opened before plays on the old code');
-  await b.lingo('go(1390, "KLNTJE02.DIR")'); await sleep(1500); await b.sprite(41); await b.until((s) => s.film === 1, 60000, 'film'); await sleep(2500); check('open tab: a film not opened before plays', true);
+  await range(b, 95, 'open tab: a shooting range not opened before plays on the old code');
   await volume(b, 60); await sleep(300); check('open tab: settings are stored after the switch', await kept(b) === 60); judge('open tab', phase(), { version: oldVersion, old: VERSION });
-  await b.boot(); check('open tab, reloaded: the new release', await release(b) === VERSION); check('open tab, reloaded: its setting is kept', await kept(b) === 60); await b.close();
+  await boot(b); check('open tab, reloaded: the new release', await release(b) === VERSION); check('open tab, reloaded: its setting is kept', await kept(b) === 60); await b.close();
   judge('reloaded tab', phase(), { version: VERSION, old: oldVersion });
-  const c = await open('returning'); await c.boot(); check('returning: the new release', await release(c) === VERSION); check('returning: settings kept', await kept(c) === 70);
-  await part(c, 'PUZZEL', 1, 99, 120, 'returning: the jigsaw, not opened before, plays'); await part(c, 'DOOLHOF1', 78, 120, 120, 'returning: maze 1 plays again'); await c.close();
+  const c = await open('returning'); await boot(c); check('returning: the new release', await release(c) === VERSION); check('returning: settings kept', await kept(c) === 70); check('returning: progress kept', JSON.stringify(await progress(c)) === was);
+  await mission(c, 'returning: the mission plays again'); await range(c, 190, 'returning: a shooting range, not opened before, plays'); await c.close();
   let rs = phase(); judge('returning', rs, { version: VERSION, old: oldVersion });
-  check('returning: no whole disc file downloaded again', !rs.some((r) => r.status === 200 && /\.(DIR|CST|AVI)$/i.test(rel(r))));
+  { const again = rs.filter((r) => r.status === 200 && /\.(rfd|avi)$/i.test(rel(r)) && had.has(rel(r))); check('returning: no disc file it already had is downloaded again', !again.length, again.map(rel).join(' ')); }
   // same bytes, other validators
-  const m1 = fs.readdirSync(path.join(SITE, 'disc/KLOONTJE')).find((f) => /^doolhof1\.dir$/i.test(f)); fs.utimesSync(path.join(SITE, 'disc/KLOONTJE', m1), 1.795e9, 1.795e9);
-  const d = await open('returning'); await d.boot(); await part(d, 'DOOLHOF1', 78, 120, 120, 'new validators, same bytes: maze 1 plays'); await d.close();
+  fs.utimesSync(path.join(SITE, 'disc/GameData/Adv01a0001.rfd'), 1.795e9, 1.795e9);
+  const d = await open('returning'); await boot(d); await mission(d, 'new validators, same bytes: the mission plays'); await d.close();
   rs = phase(); judge('new validators', rs, { version: VERSION, old: oldVersion });
-  for (const r of rs.filter((r) => rel(r).toLowerCase().includes('doolhof1')).slice(0, 6)) log('  ', JSON.stringify(r));
-  const e = await open('clean'); await e.boot(); check('clean profile: first visit on the new release', await release(e) === VERSION); await e.close(); judge('clean', phase(), { version: VERSION, old: oldVersion });
+  for (const r of rs.filter((r) => rel(r).includes('Adv01a0001')).slice(0, 6)) log('  ', JSON.stringify(r));
+  const e = await open('clean'); await boot(e); check('clean profile: first visit on the new release', await release(e) === VERSION); await e.close(); judge('clean', phase(), { version: VERSION, old: oldVersion });
   check('no page errors', [a, b, c, d, e].every((p) => p.errors.length === 0), [a, b, c, d, e].flatMap((p) => p.errors).join(' | ').slice(0, 200));
 } catch (err) { check('run', false, err.message.slice(0, 300)); }
 server.kill();

@@ -51,7 +51,7 @@ const nextPicture = (max) => {
 };
 
 // --- waits ----------------------------------------------------------------------------------------------------------
-let statsAt = 0, filmNow = null;
+let statsAt = 0, filmNow = null, cursorOn = false;
 const poll = () => {
   if (dirty) publish();
   checkPause();
@@ -63,7 +63,8 @@ const poll = () => {
   if (film && film !== filmNow) { filmNow = film; Atomics.add(ctrl, CTRL.FILMS, 1); }
   // the flag of the game's own switch -M (FUN_00405500); its lines are drawn once a step, so no pictures between steps
   { const on = Atomics.load(ctrl, CTRL.MONITOR), u8 = gameRef.m.u8; if (u8[0x452254] !== on) { u8[0x452254] = on; host.smooth.on = !on; } }
-  if (Atomics.load(ctrl, CTRL.LEVEL) && host.nowMs() - host.walkedAt > 300) Atomics.store(ctrl, CTRL.LEVEL, 0);
+  // he does not walk while he gets up again (about a second): only the cursor or a longer stop is the end of a mission
+  if (Atomics.load(ctrl, CTRL.LEVEL) && host.nowMs() - host.walkedAt > (cursorOn ? 300 : 2500)) Atomics.store(ctrl, CTRL.LEVEL, 0);
   const t = performance.now();
   if (t - statsAt < 500) return;
   statsAt = t;
@@ -278,7 +279,7 @@ async function start(init) {
     hideDialog: (hwnd) => post({ t: 'dialog', close: hwnd }),
     cursorChanged: () => {},
     firstMission: init.mission ?? -1,
-    cursorPicture: (c) => post({ t: 'cursor', c }),
+    cursorPicture: (c) => { cursorOn = !!c; post({ t: 'cursor', c }); },
   };
   const game = await createGame({ wasm, meta, codeMap, film: filmWasm, platform, files });
   gameRef = game;

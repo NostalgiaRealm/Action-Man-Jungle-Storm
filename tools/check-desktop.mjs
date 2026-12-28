@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Desktop package check (Linux): starts the packaged app in a fresh profile, plays maze 1 and a jigsaw, changes the volume,
-// closes the window, starts the app again and finds the volume. Fails on any request outside the app (junglestorm://).
+// Desktop package check (Linux): starts the packaged app in a fresh profile, plays the first mission, changes the volume,
+// closes the window, starts the app again and finds the volume and the progress. Fails on any request outside the app (junglestorm://).
 //   node tools/check-desktop.mjs [--exe release/linux-unpacked/actionmanjunglestorm] [--out work/desktop]
 // Start it through quiet-audio, on a virtual display (xvfb-run -a). --offline is checked with unshare, docs/validation.md.
 import fs from 'node:fs';
@@ -20,12 +20,12 @@ if (!env.DISPLAY || env.DISPLAY === ':0' || env.DISPLAY === ':1') { console.erro
 const launch = async () => {
   const app = await pw._electron.launch({ executablePath: exe, args: ['--ozone-platform=x11'], env, timeout: 60000 });
   const page = await app.firstWindow({ timeout: 60000 }); await page.waitForLoadState('load');
-  page.on('request', (r) => { if (!/^(actionmanjunglestorm|data|blob):/.test(r.url())) external.push(r.url()); });
+  page.on('request', (r) => { if (!/^(junglestorm|data|blob):/.test(r.url())) external.push(r.url()); });
   const p = await start({ context: app.context(), page }, OUT); p.app = app; return p;
 };
 try {
-  let p = await launch(); log(p.page.url()); await firstVisit(p, check); errors.push(...p.errors); await p.app.close();
-  p = await launch(); await secondVisit(p, check); errors.push(...p.errors); await p.app.close();
+  let p = await launch(); log(p.page.url()); const was = await firstVisit(p, check); errors.push(...p.errors); await p.app.close();
+  p = await launch(); await secondVisit(p, check, { was }); errors.push(...p.errors); await p.app.close();
 } catch (e) { check('run', false, e.message.slice(0, 300)); }
 check('no request outside the app', external.length === 0, external.slice(0, 3).join(' '));
 check('no page errors', errors.length === 0, errors.join(' | ').slice(0, 300));

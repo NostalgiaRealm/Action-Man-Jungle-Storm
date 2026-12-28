@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Visible Windows startup under Wine (shared rule wine-startup.md): the installer and the portable
 # zip, each in its own fresh prefix, on an isolated virtual display. Desktop screenshots are taken at
-# fixed times after launch, before any input. Then Play, the opening skipped with E, the room,
-# a jigsaw with sound, a settings change, a normal window close and a relaunch in which the setting is kept.
+# fixed times after launch, before any input. Then the first mission is played
+# to its result, the volume changed, the window closed and the app started again: progress and volume are kept.
 #   quiet-audio tools/check-wine.sh RELEASE_DIR OUT_DIR [VERSION] [setup|zip]
 # Needs: wine, Xvfb, ImageMagick import (on the host when run inside a distrobox).
 set -euo pipefail
