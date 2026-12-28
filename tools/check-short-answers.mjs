@@ -24,7 +24,7 @@ function worker() {
   const W = [0, size], R = [A, A + N];
   const kk = (k) => async () => { const m = await load(k); return m.syncGet(dataUrl(), A, N, size, nap); };
   const T = {
-    'Kloontje|worker range': [R, kk('KD')],
+    'Jungle Storm|worker range': [R, kk('KD')],
   };
   if (name === 'list') postMessage({ list: Object.keys(T) });
   else (async () => {

@@ -787,7 +787,7 @@ window.__perf = {
 window.__game = {
   pushInput, sendAim, log: gameLog, store, sinkState: () => (sink ? sink.state() : []),
   memory: () => { const r = (k) => get(CTRL.STATS + k); return { heapInUseKB: r(0), heapTopKB: r(1), pagesKB: r(2), headroomKB: r(3), fileCacheKB: r(4), dsoundKB: r(5), dsoundBuffers: r(6), heapHighWaterKB: r(7), wasmMemoryKB: r(8), page: sink ? sink.stats() : null }; },
-  state: () => ({ running, paused, clean, language, film: get(CTRL.FILM), films: get(CTRL.FILMS), level: get(CTRL.LEVEL), last: save.last, frame: get(CTRL.FRAME), css: { ...css }, pointer: { ...pointer }, input: lastInput, cursor: !!cursor, monitor: get(CTRL.MONITOR), man: [0, 1, 2, 3].map((k) => get(CTRL.PLAYER + k)), audio: { ...audioStats, context: actx ? actx.state : 'none', time: actx ? actx.currentTime : 0 } }),
+  state: () => ({ running, paused, clean, language, film: get(CTRL.FILM), films: get(CTRL.FILMS), level: get(CTRL.LEVEL), last: save.last, frame: get(CTRL.FRAME), css: { ...css }, pointer: { ...pointer }, input: lastInput, cursor: !!cursor, monitor: get(CTRL.MONITOR), steps: get(CTRL.STEPS), man: [0, 1, 2, 3].map((k) => get(CTRL.PLAYER + k)), audio: { ...audioStats, context: actx ? actx.state : 'none', time: actx ? actx.currentTime : 0 } }),
 };
 
 syncControls();

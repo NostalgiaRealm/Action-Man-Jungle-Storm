@@ -29,6 +29,7 @@ export async function verifyDesktopPackage(resources) {
   const want = (await files(source).catch(() => null)) ?? names;
   assert.deepEqual(names, want, 'packaged game must contain exactly the built files');
   const data = names.filter((n) => n.startsWith('disc/'));
+  assert.ok(names.includes('LICENSE-FFmpeg.txt'), 'the license of FFmpeg is missing');
   assert.ok(data.some((n) => /^disc\/GameData\/.*\.rfd$/i.test(n)), 'the packaged game has no archives in disc/GameData');
   for (const n of data) assert.ok(lstatSync(path.join(dest, n)).isFile(), `${n} must be a regular file`);
   const tree = createHash('sha256');

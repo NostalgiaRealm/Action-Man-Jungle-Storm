@@ -1409,7 +1409,7 @@ export function installUser32(m, host) {
   m.api(P + 'DocumentPropertiesA', 6, () => -1);
 
 
-  // --- added for the Director 6.5 projector (RCK1.exe) ---------------------------------
+  // --- added for the RedCat Kleuter port ---------------------------------
   m.api(U + 'SetRect', 5, (p, a, b, c, d) => { wr(p, a | 0, b | 0, c | 0, d | 0); return 1; });
   m.api(U + 'InflateRect', 3, (p, ax, ay) => { const r = rd(p); wr(p, r[0] - (ax | 0), r[1] - (ay | 0), r[2] + (ax | 0), r[3] + (ay | 0)); return 1; });
   m.api(U + 'IsRectEmpty', 1, (p) => { const r = rd(p); return r[0] >= r[2] || r[1] >= r[3] ? 1 : 0; });

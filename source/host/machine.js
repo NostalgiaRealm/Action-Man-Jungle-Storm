@@ -1,4 +1,4 @@
-// The recompiled RCK1.exe + Xtras instance: memory views, host thunks, COM objects, calls into
+// The recompiled Jstorm.exe: memory views, host thunks, COM objects, calls into
 // original code. See docs/recompiler.md. Taken from the Maisy's Playhouse host (machine.js), with
 // the COM helpers of the RedCat Spookkasteel / A2 Racer 4 hosts added back for DirectSound. Addresses are those of the merged
 // image: the player at its original base, plug-ins relocated (meta.modules).

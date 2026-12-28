@@ -56,7 +56,7 @@ async function firefox() {
   const page = {
     on: (e, f) => { handlers[e] = f; }, evaluate, mouse,
     goto: (u) => send('browsingContext.navigate', { context, url: u, wait: 'complete' }),
-    waitForFunction: async (fn, arg, { timeout }) => { const end = Date.now() + timeout; while (Date.now() < end) { if (await evaluate(fn, arg).catch(() => false)) return; await sleep(150); } throw new Error('timeout: ' + fn); },
+    waitForFunction: async (fn, arg, { timeout = 30000 } = {}) => { const end = Date.now() + timeout; while (Date.now() < end) { if (await evaluate(fn, arg).catch(() => false)) return; await sleep(150); } throw new Error('timeout: ' + fn); },
     locator: (sel) => ({ boundingBox: () => box(sel) }),
     click: async (sel) => { const b = await box(sel); await mouse.move(b.x + b.width / 2, b.y + b.height / 2); await mouse.down(); await sleep(60); await mouse.up(); },
     keyboard: { press: (k) => tap({ KeyE: 'e', Enter: '\uE006', Escape: '\uE00C' }[k] ?? k), type: async (t, { delay = 50 } = {}) => { for (const c of t) { await tap(c); await sleep(delay); } } },

@@ -1,4 +1,4 @@
-// KERNEL32 (and the few ADVAPI32/SHELL32/COMDLG32/WINSPOOL calls) as far as Maisy.exe and its
+// KERNEL32 (and the few ADVAPI32/SHELL32/COMDLG32/WINSPOOL calls) as far as earlier ports and their
 // plug-ins use them. Process/locale/time parts are adapted from the A2 Racer 4 host (win32.js);
 // modules, resources, moveable handles, profile/registry and the allocator are new for Maisy.
 import { GameExit } from './machine.js';

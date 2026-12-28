@@ -98,7 +98,18 @@ export function installSmooth(m, host) {
     shown = false;
     if (st.ready && st.onStep) st.onStep();
     host.ddraw.hold = st.ready;
+    // due: the limiter ends 100 ticks before its period of 33433, so 33.333 ms after the previous step
+    const due = u32[QPC_START >> 2] + u32[QPC_PERIOD >> 2] - 100, early = u8[QPC_ON] && ((due - host.qpc()) | 0) > 0;
+    let over = 0;
     try { return body(); } finally {
+      // The limiter counts the next step from the moment it woke up. A wake-up a millisecond late (a picture was just
+      // being drawn) must not add up, or the speed
+      // would depend a little on the display (29.84 to 29.98 steps a second instead of 30). Count from when it was due.
+      if (early) {
+        const woke = u32[QPC_START >> 2];
+        over = (woke - due) | 0;
+        if (over > 0 && over < 8 * TICKS_PER_MS) { u32[QPC_START >> 2] = woke - over; if (woke < over) u32[(QPC_START + 4) >> 2]--; } else over = 0;
+      }
       host.ddraw.hold = false;
       // no time for a picture in between: this step's own picture, as the original shows it
       if (st.ready && !shown) { st.direct++; host.ddraw.showSurface(back); }
@@ -106,7 +117,7 @@ export function installSmooth(m, host) {
       // a list is good for one picture: after the last step of a mission its objects are gone, and the doors of the
       // result screen are shown within the same step (FUN_0041a2f0)
       items = []; used = 0;
-      stepAt = host.nowMs();
+      stepAt = host.nowMs() - over / TICKS_PER_MS;
     }
   });
 

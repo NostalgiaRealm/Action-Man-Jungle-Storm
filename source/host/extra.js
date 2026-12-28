@@ -1,4 +1,4 @@
-// Win32 calls that RCK1.exe (the Director 6.5 projector) and its three Xtras import beyond what the
+// Win32 calls that Jstorm.exe and the programs of earlier ports (Director projectors) import beyond what the
 // Maisy host carried. Each one is answered as a Windows 95 machine with the game installed would;
 // calls the title never reaches stay unbound (they throw "Host function not implemented").
 

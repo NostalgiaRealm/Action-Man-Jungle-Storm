@@ -1,4 +1,4 @@
-// C++ exception handling for the recompiled MSVC code (the MFC TRY/CATCH blocks in Maisy.exe).
+// C++ exception handling for the recompiled MSVC code (written for the Maisy's Playhouse port).
 //
 // The original frames and tables are used as they are: every function with destructible locals or
 // a try block links an EH registration node {prev, handler stub, state} at [ebp-0Ch] into the

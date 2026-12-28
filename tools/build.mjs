@@ -36,6 +36,7 @@ fs.writeFileSync(path.join(DIST, 'index.html'), page);
 cp(path.join(ROOT, 'public/coi-sw.js'), path.join(DIST, 'coi-sw.js'));
 for (const f of GAME) cp(path.join(ROOT, 'public/game', f), path.join(OUT, 'game', f));
 cp(path.join(ROOT, 'tools/film-decoder/film.wasm'), path.join(OUT, 'game/film.wasm'));
+cp(path.join(ROOT, 'tools/film-decoder/LICENSE-FFmpeg.txt'), path.join(DIST, 'LICENSE-FFmpeg.txt'));
 // The page and the game thread are one script each: a web host with a request limit sees two requests for the code
 // (docs/hosting.md, "Hosts with a request limit").
 if (plain) {

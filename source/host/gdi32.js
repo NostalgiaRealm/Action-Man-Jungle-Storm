@@ -1174,7 +1174,7 @@ export function installGdi32(m, host) {
   };
   m.api(G + 'Escape', 5, () => 0);
 
-  // --- added for the Director 6.5 projector (RCK1.exe) ---------------------------------
+  // --- added for the RedCat Kleuter port ---------------------------------
   const subRgn = (A, B) => { let out = A.map((r) => r.slice()); for (const r of B) out = subtract(out, r[0], r[1], r[2], r[3]); return out; };
   m.api(G + 'CombineRgn', 4, (hd, h1, h2, mode) => {
     const D = objs.get(hd), A = objs.get(h1), B = objs.get(h2);
