@@ -46,6 +46,7 @@ const W = 640, H = 480;
 const pixels = new Uint8Array(W * H * 4);
 const palette = new Uint32Array(256);
 let vt = 0;                 // virtual milliseconds
+const autoInput = [];         // --auto
 let presents = 0, dirtyCount = 0;
 let scriptPos = 0;
 let nextShot = 0;
@@ -114,6 +115,7 @@ const platform = {
   screen: { width: W, height: H, pixels, palette, markDirty: () => { dirtyCount++; }, present: () => { presents++; }, paletteChanged: () => { presents++; } },
   input: {
     poll: () => {
+      if (autoInput.length) return autoInput.splice(0);
       if (scriptPos >= script.length || script[scriptPos].t > vt) return null;
       const out = [];
       while (scriptPos < script.length && script[scriptPos].t <= vt) { const e = script[scriptPos++]; if (!quiet) console.log(`[${(vt / 1000).toFixed(3)}] input ${JSON.stringify(e)}`); out.push(e); }
@@ -179,6 +181,18 @@ const game = await createGame({ wasm, meta, codeMap, film: fs.readFileSync(path.
 const { m, host } = game;
 if (args.includes("--rects")) { const seen=new Set(); host.onRect = (r) => { const k = Array.from(r).slice(0, 4).join(); if(!seen.has(k)){seen.add(k);console.log(`[${(vt/1000).toFixed(2)}] rect ${k}`);}}; }
 if (trace.has('walk')) { let n = 0; host.onWalk = (w) => { if (n++ % 15 === 0) console.log(`[${(vt / 1000).toFixed(2)}] walk ${w.toString(16)} aim ${JSON.stringify(host.aim)} at ${m.i32[(w + 0xc0) >> 2]},${m.i32[(w + 0xc4) >> 2]} max ${m.i32[(w + 0x78) >> 2]},${m.i32[(w + 0x7c) >> 2]} speed ${m.i32[(w + 0x80) >> 2]},${m.i32[(w + 0x84) >> 2]} box ${[0x48, 0x4c, 0x50, 0x54].map((o) => m.i32[(w + o) >> 2])} flags ${m.u32[(w + 0xc) >> 2].toString(16)} moved ${m.i32[(w + 0xcc) >> 2]},${m.i32[(w + 0xd0) >> 2]}`); }; }
+// --alive 1: checks only, keeps the status bar's strength (0x90 and 0x91) full in a mission; --auto 1: moves about and shoots
+if (opt('alive', '') || opt('auto', '')) {
+  const was = host.onWalk; let n = 0;
+  host.onWalk = (w) => {
+    if (was) was(w);
+    const bar = m.u32[(m.u32[0x451d10 >> 2] + 0x1c8) >> 2];
+    if (opt('alive', '')) m.u8[bar + 0x90] = 100;
+    if (args.includes('--bar') && n % 90 === 0) console.log(`[${(vt / 1000).toFixed(1)}] bar ${[...m.u8.slice(bar + 0x90, bar + 0x92)]}`);
+    if (opt('auto', '')) { const p = n % 240; if (p % 40 === 0) host.aim = { mode: 'at', x: [420, 200, 500, 300, 150, 450][p / 40], y: [150, 300, 250, 100, 200, 330][(p / 40 + ((n / 240) | 0)) % 6] }; if (n % 24 === 0) autoInput.push({ type: 'down', x: -1, y: 0, button: 0 }); if (n % 24 === 14) autoInput.push({ type: 'up', x: -1, y: 0, button: 0 }); }
+    n++;
+  };
+}
 host.traceFiles = trace.has('files');
 host.traceMem = trace.has('mem');
 host.traceDebug = trace.has('debug');

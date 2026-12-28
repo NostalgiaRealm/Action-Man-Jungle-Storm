@@ -13,6 +13,7 @@ import { installDsound } from './dsound.js';
 import { installSmooth } from './smooth.js';
 import { installPointer } from './pointer.js';
 import { hookOf } from './hooks.js';
+import { installAutosave } from './autosave.js';
 import { installDdraw } from './ddraw.js';
 import { installFilm, loadFilmDecoder } from './film.js';
 import { installGameApis } from './game.js';
@@ -95,6 +96,7 @@ export async function createGame({ wasm, meta, codeMap, film, platform, files, o
   host.nextPicture = platform.nextPicture || (() => false);
   host.cursorPicture = platform.cursorPicture || null;
   installPointer(m, host);
+  installAutosave(m, host);
   // checks: the first mission asked for becomes this one of the game's own list of 22 (0 = Adv01a … 21 = Adv19c)
   host.firstMission = platform.firstMission ?? -1;
   hookOf(m)('level', (self, args, body, addr) => {

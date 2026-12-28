@@ -86,6 +86,7 @@ export function installSmooth(m, host) {
   // FUN_0043a6b0: waits for the step's time (the limiter), then copies the finished picture to the screen
   hook('show', (self, args, body) => {
     host.cursorShown(true);
+    host.autosave();
     if (!recording()) return body();
     st.ready = items.length > 1 && !!back;
     shown = false;
