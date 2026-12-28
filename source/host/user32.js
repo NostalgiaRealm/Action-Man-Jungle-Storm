@@ -119,7 +119,7 @@ export function installUser32(m, host) {
     wr(d, 0, 0, 0, 0);
     return 0;
   });
-  m.api(U + 'PtInRect', 3, (p, x, y) => { const r = rd(p); x |= 0; y |= 0; return x >= r[0] && x < r[2] && y >= r[1] && y < r[3] ? 1 : 0; });
+  m.api(U + 'PtInRect', 3, (p, x, y) => { const r = rd(p); if (host.onRect) host.onRect(r); x |= 0; y |= 0; return x >= r[0] && x < r[2] && y >= r[1] && y < r[3] ? 1 : 0; });
 
   // --- system information ------------------------------------------------------------
   m.api(U + 'GetSystemMetrics', 1, (i) => {

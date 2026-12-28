@@ -177,6 +177,7 @@ settings.set('reg|HKLM\\SOFTWARE\\JUNGLE STORM|LANGUAGE', 'd:' + LANG);
 settings.set('reg|HKCU\\SOFTWARE\\JUNGLE STORM|LANGUAGE', 'd:' + LANG);
 const game = await createGame({ wasm, meta, codeMap, film: fs.readFileSync(path.join(ROOT, 'tools/film-decoder/film.wasm')), platform, files });
 const { m, host } = game;
+if (args.includes("--rects")) { const seen=new Set(); host.onRect = (r) => { const k = Array.from(r).slice(0, 4).join(); if(!seen.has(k)){seen.add(k);console.log(`[${(vt/1000).toFixed(2)}] rect ${k}`);}}; }
 if (trace.has('walk')) { let n = 0; host.onWalk = (w) => { if (n++ % 15 === 0) console.log(`[${(vt / 1000).toFixed(2)}] walk ${w.toString(16)} aim ${JSON.stringify(host.aim)} at ${m.i32[(w + 0xc0) >> 2]},${m.i32[(w + 0xc4) >> 2]} max ${m.i32[(w + 0x78) >> 2]},${m.i32[(w + 0x7c) >> 2]} speed ${m.i32[(w + 0x80) >> 2]},${m.i32[(w + 0x84) >> 2]} box ${[0x48, 0x4c, 0x50, 0x54].map((o) => m.i32[(w + o) >> 2])} flags ${m.u32[(w + 0xc) >> 2].toString(16)} moved ${m.i32[(w + 0xcc) >> 2]},${m.i32[(w + 0xd0) >> 2]}`); }; }
 host.traceFiles = trace.has('files');
 host.traceMem = trace.has('mem');
