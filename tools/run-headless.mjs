@@ -181,15 +181,27 @@ const game = await createGame({ wasm, meta, codeMap, film: fs.readFileSync(path.
 const { m, host } = game;
 if (args.includes("--rects")) { const seen=new Set(); host.onRect = (r) => { const k = Array.from(r).slice(0, 4).join(); if(!seen.has(k)){seen.add(k);console.log(`[${(vt/1000).toFixed(2)}] rect ${k}`);}}; }
 if (trace.has('walk')) { let n = 0; host.onWalk = (w) => { if (n++ % 15 === 0) console.log(`[${(vt / 1000).toFixed(2)}] walk ${w.toString(16)} aim ${JSON.stringify(host.aim)} at ${m.i32[(w + 0xc0) >> 2]},${m.i32[(w + 0xc4) >> 2]} max ${m.i32[(w + 0x78) >> 2]},${m.i32[(w + 0x7c) >> 2]} speed ${m.i32[(w + 0x80) >> 2]},${m.i32[(w + 0x84) >> 2]} box ${[0x48, 0x4c, 0x50, 0x54].map((o) => m.i32[(w + o) >> 2])} flags ${m.u32[(w + 0xc) >> 2].toString(16)} moved ${m.i32[(w + 0xcc) >> 2]},${m.i32[(w + 0xd0) >> 2]}`); }; }
-// --alive 1: checks only, keeps the status bar's strength (0x90 and 0x91) full in a mission; --auto 1: moves about and shoots
-if (opt('alive', '') || opt('auto', '')) {
-  const was = host.onWalk; let n = 0;
+// Checks only. --alive 1 keeps the player's real strength (object +0x65) full; --auto 1 moves about and shoots;
+// --down S sets the strength to 0 at S seconds; --finish S raises the level's own "mission over" flag (level +0x34),
+// which the level data does when the last enemy is beaten: it shows what follows, it does not prove a boss can be beaten.
+if (['alive', 'auto', 'down', 'finish'].some((k) => opt(k, '')) || args.includes('--bar')) {
+  const was = host.onWalk; let n = 0, downAt = Number(opt('down', 0)) * 1000, finishAt = Number(opt('finish', 0)) * 1000;
   host.onWalk = (w) => {
     if (was) was(w);
-    const bar = m.u32[(m.u32[0x451d10 >> 2] + 0x1c8) >> 2];
-    if (opt('alive', '')) m.u8[bar + 0x90] = 100;
-    if (args.includes('--bar') && n % 90 === 0) console.log(`[${(vt / 1000).toFixed(1)}] bar ${[...m.u8.slice(bar + 0x90, bar + 0x92)]}`);
-    if (opt('auto', '')) { const p = n % 240; if (p % 40 === 0) host.aim = { mode: 'at', x: [420, 200, 500, 300, 150, 450][p / 40], y: [150, 300, 250, 100, 200, 330][(p / 40 + ((n / 240) | 0)) % 6] }; if (n % 24 === 0) autoInput.push({ type: 'down', x: -1, y: 0, button: 0 }); if (n % 24 === 14) autoInput.push({ type: 'up', x: -1, y: 0, button: 0 }); }
+    const r = (a) => m.u32[a >> 2], app = r(0x451d10), level = r(app + 0x1c4);
+    const view = level && r(level + 0x38), control = view && r(view + 0x238), player = control && r(control + 0xdc);
+    if (player) {
+      if (opt('alive', '')) m.u8[player + 0x65] = 100;
+      if (downAt && vt >= downAt) { downAt = 0; m.u8[player + 0x65] = 0; console.log(`[${(vt / 1000).toFixed(1)}] strength set to 0`); }
+    }
+    if (level && finishAt && vt >= finishAt) { finishAt = 0; m.u8[level + 0x34] = 1; console.log(`[${(vt / 1000).toFixed(1)}] mission over flag raised`); }
+    if (args.includes('--bar') && n % 90 === 0) console.log(`[${(vt / 1000).toFixed(1)}] bar ${player ? m.u8[player + 0x65] : '-'}`);
+    if (opt('auto', '')) {
+      const p = n % 240;
+      if (p % 40 === 0) host.aim = { mode: 'at', x: [420, 200, 500, 300, 150, 450][p / 40], y: [150, 300, 250, 100, 200, 330][(p / 40 + ((n / 240) | 0)) % 6] };
+      if (n % 24 === 0) autoInput.push({ type: 'down', x: -1, y: 0, button: 0 });
+      if (n % 24 === 14) autoInput.push({ type: 'up', x: -1, y: 0, button: 0 });
+    }
     n++;
   };
 }
