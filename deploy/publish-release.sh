@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
 # Publish release/<version>/ to GitHub and GitLab: docs/releases/README.md. Adapted from the KAO the Kangaroo port.
 #
-#   deploy/publish-release.sh VERSION [--not-latest] [--without-mac] [--add REGEX]
+#   deploy/publish-release.sh VERSION [--not-latest] [--without-mac] [--add REGEX] [--gitlab-only]
 #
 # Needs the tag pushed to both hosts. Writes SHA256SUMS.txt, creates the GitHub release with every
 # file, uploads the files to GitLab's generic package registry, links them from a GitLab release,
 # and uses docs/releases/VERSION.md as notes on both, links made absolute.
+# --gitlab-only: GitHub is done; continues a GitLab upload that stopped, files already there are skipped.
 # --add 'darwin-x64|mac-x64': an existing release gets only those files, a new SHA256SUMS.txt and the notes.
 set -euo pipefail
 
 version="${1:?version, e.g. 1.0.1}"
 latest=true
 mac=true
+github=true
 add=
 shift
 while [ $# -gt 0 ]; do
   a="$1"; shift
-  case "$a" in --not-latest) latest=false ;; --without-mac) mac=false ;; --add) add="${1:?regular expression}"; mac=false; shift ;; *) echo "Unknown option $a" >&2; exit 1 ;; esac
+  case "$a" in --not-latest) latest=false ;; --without-mac) mac=false ;; --gitlab-only) github=false ;; --add) add="${1:?regular expression}"; mac=false; shift ;; *) echo "Unknown option $a" >&2; exit 1 ;; esac
 done
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dir="$root/release/$version"
@@ -71,7 +73,9 @@ for host, (base, swap) in hosts.items():
     open('%s/notes-%s.md' % (work, host), 'w').write(t)
 PY
 
-if gh release view "v$version" --repo "$gh_repo" >/dev/null 2>&1; then
+if ! $github; then
+  :
+elif gh release view "v$version" --repo "$gh_repo" >/dev/null 2>&1; then
   gh release upload "v$version" "${files[@]}" --repo "$gh_repo" --clobber
   gh release edit "v$version" --repo "$gh_repo" --draft=false --latest="$latest" \
     --title "Action Man: Jungle Storm v$version" --notes-file "$work/notes-gh.md" >/dev/null
@@ -79,14 +83,20 @@ else
   gh release create "v$version" "${files[@]}" --repo "$gh_repo" --verify-tag --latest="$latest" \
     --title "Action Man: Jungle Storm v$version" --notes-file "$work/notes-gh.md" >/dev/null
 fi
-echo "GitHub release v$version published"
+if $github; then echo "GitHub release v$version published"; fi
 
 token=$(glab config get token --host gitlab.com 2>/dev/null || "$HOME/.local/bin/glab" config get token --host gitlab.com)
 project=$(curl -fsS -H "PRIVATE-TOKEN: $token" "https://gitlab.com/api/v4/projects/${gl_path/\//%2F}" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["id"])')
 api="https://gitlab.com/api/v4/projects/$project"
 for f in "${files[@]}"; do
-  code=$(curl -sS -o /dev/null -w '%{http_code}' -H "PRIVATE-TOKEN: $token" --upload-file "$f" "$api/packages/generic/$package/v$version/$f")
-  [ "$code" = 201 ] || { echo "GitLab upload $f: $code" >&2; exit 1; }
+  url="$api/packages/generic/$package/v$version/$f"
+  if ! $github && [ "$(curl -fsSL -H "PRIVATE-TOKEN: $token" "$url" 2>/dev/null | sha256sum | cut -d' ' -f1)" = "$(sha256sum "$f" | cut -d' ' -f1)" ]; then echo "GitLab has $f"; continue; fi
+  for try in 1 2 3 4; do                                  # GitLab answers 5xx now and then on large files
+    code=$(curl -sS -o /dev/null -w '%{http_code}' -H "PRIVATE-TOKEN: $token" --upload-file "$f" "$url") || true
+    [ "$code" = 201 ] && break
+    echo "GitLab upload $f: $code (try $try)" >&2; sleep $((try * 15))
+  done
+  [ "$code" = 201 ] || exit 1
 done
 python3 -I - "$work/notes-gl.md" "$version" "$project" "$package" > "$work/release.json" <<'PY'
 import json, sys

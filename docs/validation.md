@@ -105,3 +105,9 @@ A clone in a new folder, with `npm ci` and `capstone` in a new Python environmen
 - Ready to Play card in English, Dutch, Spanish and German: texts, picture, links; Play opens the language screen.
 - All 10 release files and `SHA256SUMS.txt` downloaded from GitHub and from GitLab: hashes right. The tag is the same commit on both.
 - Not done: an upgrade on the live site (there is no earlier release; it was rehearsed locally).
+
+1 January 2027, 1.0.1, signed out:
+
+- `node tools/site-check.mjs`: 331 checks passed. `check-visit.mjs --url`: 10 of 10 in Chromium, Firefox and WebKit. The files of 1.0.0 are still there for open tabs; the Play links are right in all four languages.
+- All 10 release files downloaded from GitHub and from GitLab: hashes right. The tag is the same commit on both. GitLab refused one upload with error 520; `deploy/publish-release.sh --gitlab-only` continues such an upload.
+- Not done: an upgrade with a real profile on the live site (rehearsed locally from the released 1.0.0), the slow-line check against the live site.
