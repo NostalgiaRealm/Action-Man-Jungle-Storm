@@ -41,7 +41,7 @@ On 3G the films of 1.0.1 still wait to load: 65 of the 75 seconds had sound. Ski
 
 ## Checks of 1.0.1
 
-1 January 2027, build 1.0.1, before any release. Only loading and sound changed, so the other results on this page are those of 1.0.0.
+1 January 2027, build 1.0.1, before the release. Only loading and sound changed, so the other results on this page are those of 1.0.0.
 
 | Check | Result |
 |---|---|

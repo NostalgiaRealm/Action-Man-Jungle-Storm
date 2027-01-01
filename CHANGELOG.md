@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.1 (not released yet)
+## 1.0.1 (1 January 2027)
 
 - The sound of the films no longer breaks up on a mobile connection.
 
