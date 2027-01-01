@@ -59,6 +59,8 @@ export async function createGame({ wasm, meta, codeMap, film, platform, files, o
       host.pollAsync();
     },
     idle: () => { platform.idle(); host.pollAsync(); },
+    /** Called over and over while the game waits for a file: sound and timers go on, as on threads of their own. */
+    whileLoading: () => host.pollAsync(),
     wake: () => platform.wake(),
     screen: platform.screen,
     input: platform.input,

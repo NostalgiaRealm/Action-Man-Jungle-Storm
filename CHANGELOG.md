@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (not released yet)
+
+- The sound of the films no longer breaks up on a mobile connection.
+
 ## 1.0.0 (28 December 2026)
 
 First release. Action Man: Jungle Storm (2000) runs in desktop and mobile browsers and as an app for Windows, Linux and macOS.

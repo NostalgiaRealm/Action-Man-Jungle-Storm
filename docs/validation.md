@@ -24,13 +24,40 @@ How to repeat each check, and the results of 28 December 2026. Start everything 
 | 12 per 10 s, 503, WebKit | 27 | passed, title after 34 s |
 | everything refused until the player presses retry, Chromium | 7 | passed: the page names the file and offers the button |
 
+## Sound of the films on a slow connection
+
+`node tools/check-slow.mjs --lines 4g,3g [--browser firefox]` plays three films for 75 seconds over a simulated line, then skips films as fast as possible until the first mission. Limits: less than 0.2 seconds of sound lost, fewer than 3 holes. 1 January 2027; "1.0.0" is that release with only a counter added.
+
+| Simulated line | 1.0.0, Chromium | 1.0.1 |
+|---|---|---|
+| 4G | 11.2 s lost in 46 holes | 0 in Chromium, Firefox and WebKit |
+| 3G | 29.2 s lost in 39 holes | 0 in Chromium |
+
+On 3G the films of 1.0.1 still wait to load: 65 of the 75 seconds had sound. Skipping straight to the mission took 42.9 s there (1.0.0: 31.8 s) and 11.7 s on 4G (9.0 s), one run each. A real phone on a mobile network was not tried.
+
 ## Downloads that end early
 
 `node tools/check-short-answers.mjs [chromium|firefox|webkit]`: 5 of 5 each. The shared check `cut-startup-files.mjs` cuts the first answer of every whole start-up file half-way, breaks the connection, or answers busy: in all three browsers and all three ways the 13 files were asked for again and the game started.
 
+## Checks of 1.0.1
+
+1 January 2027, build 1.0.1, before any release. Only loading and sound changed, so the other results on this page are those of 1.0.0.
+
+| Check | Result |
+|---|---|
+| First mission to its result, restart (Chromium, English) | 10 of 10 |
+| Downloads that end early | 5 of 5 in Chromium, Firefox and WebKit |
+| Request limit of 12 per 10 s: 429 in Chromium, 503 with `Retry-After: 3` in Firefox, everything refused until retry in Chromium | passed, 27, 17 and 31 refused |
+| Requests and data from a cold start | title 34 (37.3 MB), headquarters 36 (46.3 MB), first mission 42 (50.8 MB) |
+| Update from the released 1.0.0, local server | 35 of 35 in Chromium, Firefox and WebKit |
+| Speed, Chromium | 30 steps a second (within 0.1) at four display rates |
+| Linux app, unpacked | 10 of 10, no sound lost |
+
+Not repeated: Windows packages, AppImage and tar.gz, installed browsers, Android, flicker.
+
 ## Website update
 
-There is no earlier release, so `tools/check-upgrade.mjs` presents the same build as 0.9.9 and replaces it with `deploy/deploy-site.sh`: 35 of 35 in Chromium, Firefox and WebKit, with real profiles and caches. A returning player keeps settings and progress; a tab left open goes on with the old code; no file is downloaded twice; every 206 carries the asked range; archives with new validators and the same bytes work.
+For 1.0.0 there was no earlier release, so `tools/check-upgrade.mjs` presents the same build as 0.9.9 and replaces it with `deploy/deploy-site.sh`: 35 of 35 in Chromium, Firefox and WebKit, with real profiles and caches. A returning player keeps settings and progress; a tab left open goes on with the old code; no file is downloaded twice; every 206 carries the asked range; archives with new validators and the same bytes work.
 
 ## Speed and memory
 

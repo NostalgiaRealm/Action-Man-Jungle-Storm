@@ -18,11 +18,10 @@ function worker() {
   const dataUrl = (f = file) => `${location.origin}/cut/${q.get('id')}/${q.get('k')}/${q.get('mode')}/${f}`;
   const manual = () => { postMessage({ manual: true }); };
   const p = (s) => '/r/' + s.split('/').map(encodeURIComponent).join('/');
-  const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
   const D = { KD: 'source/web/fetch-gate.js' };
   const load = (k, x = '') => import(p(D[k] + x));
   const W = [0, size], R = [A, A + N];
-  const kk = (k) => async () => { const m = await load(k); return m.syncGet(dataUrl(), A, N, size, nap); };
+  const kk = (k) => async () => { const m = await load(k); const out = new Uint8Array(N); await m.fetchRange(dataUrl(), A, N, size, (at, bytes) => out.set(bytes, at)); return out; };
   const T = {
     'Jungle Storm|worker range': [R, kk('KD')],
   };

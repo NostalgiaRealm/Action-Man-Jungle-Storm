@@ -2,9 +2,10 @@
 // PeekMessage waits blocking this worker (Atomics.wait). Nothing of the game runs on the page; it shows the pictures,
 // plays the sound and feeds input into a shared ring. docs/recompiler.md.
 import { createGame } from '../host/runtime.js';
-import { RangeReader } from '../host/vfs.js';
 import { DISC_DRIVE, GAME_DIR } from '../host/install.js';
-import { syncGet, fetchOk, bytesOf, jsonOf, programOf, onServerBusy, gateCounts, HttpError } from './fetch-gate.js';
+import { openStore } from './store.js';
+import { openLoader } from './loader.js';
+import { fetchOk, bytesOf, jsonOf, programOf, onServerBusy, HttpError } from './fetch-gate.js';
 import { CTRL, RING, REC, SW, SH, AIM } from './shared.js';
 
 let ctrl, ring, pictures;
@@ -97,19 +98,17 @@ const waitWake = (ms) => {
 };
 
 // --- downloads ------------------------------------------------------------------------------------------------------
-// Archives are read whole by the game: the page downloads them (with a progress line, and ahead of time when it knows
-// what comes next) into shared memory made here, while the game waits with its clock stopped. Films are read in pieces.
+// After the start the page downloads everything into shared memory, and while the game waits its sound and timers go on
+// (turn): a request that blocks this thread would stop a film's sound. Archives come whole (with a progress line, and
+// ahead of time when the page knows what comes next), films in pieces, a few seconds ahead (store.js).
 onServerBusy((n) => post({ t: 'net', ...n }));
-const waitForRetry = (err) => {
-  post({ t: 'net', state: 'failed', url: err.url, status: err.status, message: err.message });
-  stopped(() => { const v = Atomics.load(ctrl, CTRL.RETRY); while (Atomics.load(ctrl, CTRL.RETRY) === v) Atomics.wait(ctrl, CTRL.RETRY, v, 1000); });
-  post({ t: 'net', state: 'ok' });
+/** One round of waiting for a download. While the host refuses (HELD, set by the page) the game's clock stands still. */
+const turn = (wait) => {
+  checkPause();
+  if (Atomics.load(ctrl, CTRL.HELD)) { stopped(() => Atomics.wait(ctrl, CTRL.HELD, 1, 200)); return; }
+  gameRef?.host.whileLoading();
+  wait();
 };
-function fetchPiece(url, start, len, size) {
-  for (;;) {
-    try { let r; stopped(() => { r = syncGet(url, start, len, size, (ms) => Atomics.wait(privateCell, 0, 0, ms)); }); return r; } catch (e) { if (!(e instanceof HttpError)) throw e; waitForRetry(e); }
-  }
-}
 async function fetchStart(url, read) {
   for (;;) {
     try { return await fetchOk(url, read); } catch (e) {
@@ -123,7 +122,7 @@ async function fetchStart(url, read) {
 }
 const held = new Set();                                // archives in memory, the one read last at the end
 const HELD_BYTES = 20 << 20;                           // the game copies what it reads, so an old one is rarely needed again
-const cachedBytes = () => { let n = 0; for (const a of held) n += a.bytes.length; for (const f of films) for (const b of f.blocks.values()) n += b.length; return n; };
+const cachedBytes = () => { let n = 0; for (const a of held) n += a.bytes.length; if (films) for (const b of films.cache.blocks.values()) n += b.length; return n; };
 class ArchiveReader {
   constructor(file) { this.file = file; this.bytes = null; }
   read(pos, n, dst, at) {
@@ -134,14 +133,14 @@ class ArchiveReader {
       for (const a of held) { if (total <= HELD_BYTES) break; total -= a.bytes.length; a.bytes = null; held.delete(a); }
       if (dirty) publish();
       post({ t: 'need', url, size, flag, data });
-      stopped(() => { while (!Atomics.load(flag, 0)) Atomics.wait(flag, 0, 0, 1000); });
+      while (!Atomics.load(flag, 0)) turn(() => Atomics.wait(flag, 0, 0, 10));
       this.bytes = new Uint8Array(data);
     }
     held.delete(this); held.add(this);
     dst.set(this.bytes.subarray(pos, pos + n), at);
   }
 }
-const films = [];
+let films = null;                                      // the store of the films (store.js)
 
 // --- text: Windows' fonts by canvas; Stencil is the game's own (GameData\Font) -----------------------------------------
 const textCanvas = new OffscreenCanvas(8, 8);
@@ -198,10 +197,14 @@ async function start(init) {
   const files = [], bases = [GAME_DIR + '\\GameData\\', DISC_DRIVE + '\\GameData\\'];
   const dos = (name) => name.replaceAll('/', '\\');
   for (const f of small) for (const b of bases) files.push({ path: b + dos(f.name), data: f.data, readOnly: true });
-  for (const f of [...manifest.common, ...own.files]) {
-    const file = { url: baseUrl + f.url, size: f.size };
-    let reader;
-    if (/\.avi$/i.test(f.path)) { reader = new RangeReader(f.size, (off, len) => fetchPiece(file.url, off, len, f.size), 1 << 18, 4); films.push(reader); } else reader = new ArchiveReader(file);
+  const disc = [...manifest.common, ...own.files], BLOCK = 1 << 18, avi = disc.filter((f) => /\.avi$/i.test(f.path));
+  const room = Math.ceil(Math.max(1, ...avi.map((f) => f.size)) / BLOCK) * BLOCK;       // each film has its own stretch of this length
+  const loader = openLoader(init.loads, (job) => post({ t: 'load', job }), turn);
+  films = openStore({ pack: room, size: room * avi.length, packs: avi.map((f) => f.url), sizes: avi.map((f) => f.size), editions: { films: { files: avi.map((f, k) => [f.path, f.size, k * room, f.size]) } } },
+    loader, (url) => baseUrl + url, { block: BLOCK, keep: 24 });
+  const filmReaders = new Map(films.files('films').map((f) => [f.path, f.reader]));
+  for (const f of disc) {
+    const reader = filmReaders.get(f.path) || new ArchiveReader({ url: baseUrl + f.url, size: f.size });
     for (const b of bases) files.push({ path: b + dos(f.path), size: f.size, reader });
   }
   const find = (re) => small.find((f) => re.test(f.name));
@@ -298,7 +301,7 @@ async function start(init) {
     if (dirty) publish();
     post({ t: 'exit', code });
   } catch (e) {
-    post({ t: 'crash', message: String(e && e.message ? e.message : e), stack: e && e.stack ? String(e.stack).split('\n').slice(0, 24).join('\n') : '', net: gateCounts() });
+    post({ t: 'crash', message: String(e && e.message ? e.message : e), stack: e && e.stack ? String(e.stack).split('\n').slice(0, 24).join('\n') : '' });
   }
 }
 

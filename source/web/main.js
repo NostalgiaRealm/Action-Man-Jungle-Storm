@@ -1,6 +1,7 @@
 // Page side of the port: the language screen, the picture, the sound and the input (mouse, keyboard, touch, controller).
 // No game logic runs here; the game runs in worker.js. docs/recompiler.md.
-import { fetchOk, streamOf, jsonOf, onServerBusy, HttpError } from './fetch-gate.js';
+import { fetchOk, fetchRange, streamOf, jsonOf, onServerBusy, HttpError } from './fetch-gate.js';
+import { fill, loadMemory } from './loader.js';
 import { TEXTS, LANGUAGES } from './texts.js';
 import { createDsoundSink } from './dsound-sink.js';
 import { CTRL, RING, REC, SW, SH, AIM } from './shared.js';
@@ -436,7 +437,7 @@ function applyVolume() {
   $('b-mute').textContent = ui.mute ? '🔇' : '🔊';
   $('b-mute').setAttribute('aria-pressed', String(ui.mute));
 }
-const audioStats = { submits: 0, seconds: 0, plays: 0 };
+const audioStats = { submits: 0, seconds: 0, plays: 0, lost: 0, gaps: 0 };      // lost: ms of silence inside a stream, heard as holes
 const stopSource = (s) => { try { s.node.onended = null; s.node.stop(); } catch (e) { /* not started */ } };
 function stopDevice(h) { const d = devices.get(h); if (!d) return; for (const s of d.sources) stopSource(s); d.sources.clear(); d.held = []; d.next = 0; }
 function playPiece(d, buf, when, offset = 0) {
@@ -480,6 +481,7 @@ function onAudio(msg) {
     }
     audioStats.submits++; audioStats.seconds += frames / fmt.rate;
     if (paused) { const last = d.held.at(-1); d.held.push({ buf, wait: last ? last.wait + last.buf.duration - last.offset : 0, offset: 0 }); return; }
+    if (d.next && actx.currentTime > d.next) { audioStats.gaps++; audioStats.lost += Math.round((actx.currentTime - d.next) * 1000); }
     playPiece(d, buf, Math.max(actx.currentTime + (d.next ? 0.01 : 0.05), d.next));
   }
 }
@@ -490,11 +492,16 @@ function silence() { for (const h of devices.keys()) stopDevice(h); devices.clea
 // begins, a mission when the game asks for it, and the mission that comes next in the background.
 let manifest = null;
 const store = new Map();                               // address -> { promise, got, size, bytes }
+let loads = null, urgent = 0;                          // memory for the game thread's pieces (loader.js); pieces under way
+const parked = [];
+/** A download for later stands still while a film needs the line. */
+const giveWay = (d) => (urgent && !d.asked ? new Promise((r) => parked.push(r)) : undefined);
+const goOn = () => { for (const r of parked.splice(0)) r(); };
 function download({ url, size }) {
   let d = store.get(url);
   if (!d) {
     d = { got: 0, size, bytes: null, at: performance.now() };
-    d.promise = pageFetch(baseUrl + url, streamOf(size, (n) => { d.got = n; })).then((b) => { d.bytes = b; return b; });
+    d.promise = pageFetch(baseUrl + url, streamOf(size, (n) => { d.got = n; return giveWay(d); })).then((b) => { d.bytes = b; return b; });
     store.set(url, d);
   }
   return d;
@@ -521,7 +528,7 @@ function showLoad() {
 }
 async function onNeed({ url, size, flag, data }) {
   const rel = url.slice(baseUrl.length), d = download({ url: rel, size });
-  if (!d.bytes) { d.asked = performance.now(); waitingFor.push(d); if (waitingFor.length === 1) showLoad(); }
+  if (!d.bytes) { d.asked = performance.now(); goOn(); waitingFor.push(d); if (waitingFor.length === 1) showLoad(); }
   const bytes = await d.promise;
   waitingFor = waitingFor.filter((x) => x !== d);
   if (!waitingFor.length) $('load').hidden = true;
@@ -537,6 +544,7 @@ async function onNeed({ url, size, flag, data }) {
 const retries = [];
 const fileName = (url) => decodeURIComponent(String(url || '').split('?')[0].split('/').pop() || '');
 function showNet(n) {
+  if (ctrl) { Atomics.store(ctrl, CTRL.HELD, n.state === 'ok' ? 0 : 1); Atomics.notify(ctrl, CTRL.HELD); }
   if (n.state === 'ok') { $('net').hidden = true; return; }
   $('net').hidden = false;
   $('net-text').textContent = n.state === 'wait' ? T.busy(Math.ceil(n.ms / 1000)) : T.failed(fileName(n.url), n.status ? 'HTTP ' + n.status : T.noConnection);
@@ -547,18 +555,23 @@ $('net-retry').addEventListener('click', () => {
   $('net-retry').hidden = true;
   $('net-text').textContent = T.retrying;
   for (const f of retries.splice(0)) f();
-  if (ctrl) { Atomics.add(ctrl, CTRL.RETRY, 1); Atomics.notify(ctrl, CTRL.RETRY); }
+  if (ctrl) { Atomics.store(ctrl, CTRL.HELD, 0); Atomics.notify(ctrl, CTRL.HELD); Atomics.add(ctrl, CTRL.RETRY, 1); Atomics.notify(ctrl, CTRL.RETRY); }
 });
-/** A page download through the gate; when it gives up the player can retry (resolves when it worked). */
-function pageFetch(url, read) {
-  return new Promise((resolve, reject) => {
-    const go = () => fetchOk(url, read).then((v) => { $('net').hidden = true; resolve(v); }, (e) => {
-      if (!(e instanceof HttpError)) { reject(e); return; }
-      showNet({ state: 'failed', url: e.url, status: e.status });
-      retries.push(go);
-    });
-    go();
+/** Runs a download until it succeeds; after a failure the player asks for the next try. */
+const keepTrying = (get) => new Promise((resolve, reject) => {
+  const go = () => get().then((v) => { if (!$('net').hidden) showNet({ state: 'ok' }); resolve(v); }, (e) => {
+    if (!(e instanceof HttpError)) { reject(e); return; }
+    showNet({ state: 'failed', url: e.url, status: e.status });
+    retries.push(go);
   });
+  go();
+});
+function pageFetch(url, read) { return keepTrying(() => fetchOk(url, read)); }
+/** A piece of a film for the game thread. */
+async function onLoad(job) {
+  urgent++;
+  try { await fill(loads, job, ({ url, start, len, size }, take) => keepTrying(() => fetchRange(url, start, len, size, take))); } catch (e) { stopGame(T.crashed + e.message); }
+  if (!--urgent) goOn();
 }
 
 // --- the game thread's messages -----------------------------------------------------------------------------------------
@@ -587,6 +600,7 @@ function onWorkerMessage(e) {
     case 'ds': if (msg.m.t === 'play') audioStats.plays++; if (sink) sink.handle(msg.m); else early.push(msg.m); break;
     case 'audio': onAudio(msg); break;
     case 'cursor': onCursor(msg.c); break;
+    case 'load': onLoad(msg.job); break;
     case 'need': onNeed(msg); break;
     case 'net': showNet(msg); break;
     case 'save': if (msg.data) save.files[msg.path] = toB64(msg.data); else delete save.files[msg.path]; storeSave(); break;
@@ -760,7 +774,7 @@ async function choose(id) {
   statusEl.textContent = T.starting;
   const sab = (n) => new SharedArrayBuffer(n);
   ctrl = new Int32Array(sab(64 * 4)); $('d-monitor').checked = false;
-  ring = new Int32Array(sab(RING * REC * 4));
+  ring = new Int32Array(sab(RING * REC * 4)); loads = loadMemory();
   pictures = [0, 1, 2].map(() => new Uint32Array(sab(SW * SH * 4)));
   reading = 0; Atomics.store(ctrl, CTRL.SLOT, 1); needRedraw = true; frame32.fill(0xFF000000);
   srcCtx.putImageData(frame, 0, 0);
@@ -768,7 +782,7 @@ async function choose(id) {
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   worker.onmessage = onWorkerMessage;
   worker.onerror = (e) => stopGame(T.crashed + (e.message || 'worker'));
-  worker.postMessage({ t: 'start', ctrl: ctrl.buffer, ring: ring.buffer, pictures: pictures.map((p) => p.buffer), baseUrl, gameUrl, manifest, language: id, mission: Number(params.get('test-mission') ?? -1),
+  worker.postMessage({ t: 'start', ctrl: ctrl.buffer, ring: ring.buffer, loads, pictures: pictures.map((p) => p.buffer), baseUrl, gameUrl, manifest, language: id, mission: Number(params.get('test-mission') ?? -1),
     settings: save.settings, saved: Object.entries(save.files).map(([p, b]) => [p, fromB64(b)]) });
 }
 const loadManifest = isolated ? pageFetch(gameUrl + 'game/files.json', jsonOf) : null;

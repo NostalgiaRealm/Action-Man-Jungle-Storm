@@ -1,6 +1,6 @@
 {
   "name": "action-man-jungle-storm-recomp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Action Man: Jungle Storm (2000): the original Windows game recompiled to WebAssembly, in five languages",
   "type": "module",

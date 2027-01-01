@@ -40,6 +40,10 @@ Checked by `tools/check-awards.mjs`; a build without the patches fails it at the
 - Finding changed pixels took half the time of a step in busy missions. It is done in WebAssembly now.
 - The speed depended a little on the display (29.84 to 29.98 steps a second). It is the same everywhere now.
 
+## Defect of 1.0.0, corrected in 1.0.1
+
+- **Film sound broke up on a slow connection.** Reading a film stopped the thread that also hands out its sound. In 75 seconds of films 11.2 s of sound was lost on a simulated 4G line and 29.2 s on 3G. Now the page downloads and the game thread keeps the sound going: 0 lost on both. Check: `tools/check-slow.mjs`, figures in [validation.md](validation.md#sound-of-the-films-on-a-slow-connection). Not tried on a real phone.
+
 ## Deliberate differences
 
 - **Pictures between the steps.** The original shows 30 pictures a second. The port adds pictures up to the speed of the display; the game itself still runs 30 steps.

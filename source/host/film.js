@@ -7,6 +7,7 @@ import { openAvi } from './avi.js';
 
 const S_OK = 0, MS_S_ENDOFSTREAM = 0x00040003, E_FAIL = 0x80004005 | 0;
 const AHEAD_MS = 1500, PIECE_MS = 250;           // sound handed over before it is due
+const SLOW_MS = 1000, SLOW_START_MS = 5000;     // a line that takes this long for it brings in more before the film starts
 const RUN = 1;
 
 /** film.wasm needs only stubs from WASI: it neither reads files nor prints. */
@@ -34,17 +35,26 @@ export function installFilm(m, host, decoder) {
 
   const now = (f) => (f.state === RUN ? host.nowMs() - f.since : 0);
   const stopSound = (f) => { if (f.wave) { host.audio.reset(f.wave); host.audio.close(f.wave); f.wave = 0; } };
+  /** Before a film starts: its first sound, and more of it when that took long. */
+  const bringIn = ({ avi, opened }) => {
+    const until = (ms) => avi.pcm(0, Math.floor(avi.audio.rate * ms / 1000) * avi.audio.align);
+    until(AHEAD_MS);
+    if (host.nowMs() - opened > SLOW_MS) until(SLOW_START_MS);
+  };
   const feed = (f) => {
     const a = f.avi.audio;
-    if (!f.wave) return;
+    if (!f.wave || f.feeding) return;              // the wait for a piece comes here again
+    f.feeding = true;
     const perMs = a.rate * a.align / 1000, piece = Math.floor(a.rate * PIECE_MS / 1000) * a.align;
     while (f.soundAt < f.avi.soundBytes && f.soundAt / perMs < now(f) + AHEAD_MS) {
       const pcm = f.avi.pcm(f.soundAt, piece);
       if (!pcm.length) break;
       const wait = f.soundAt / perMs - now(f);
+      if (wait < 0) f.since -= wait;               // the line was too slow: the pictures wait for the sound
       f.soundAt += pcm.length;
-      host.audio.submit(f.wave, pcm, wait);
+      host.audio.submit(f.wave, pcm, Math.max(0, wait));
     }
+    f.feeding = false;
   };
   const prevPoll = host.pollAsync;
   host.pollAsync = () => { prevPoll(); for (const f of films) if (f.state === RUN) feed(f); };
@@ -98,6 +108,7 @@ export function installFilm(m, host, decoder) {
     [0x18, 'GetState', 1, (self, out) => { p32(out, self.state); return S_OK; }],
     [0x1C, 'SetState', 1, (self, state) => {
       if (state === self.state) return S_OK;
+      if (state === RUN && self.avi.audio) bringIn(self);
       self.state = state;
       if (state === RUN) {
         self.since = host.nowMs();
@@ -111,10 +122,10 @@ export function installFilm(m, host, decoder) {
     [0x40, 'OpenFile', 2, (self, name) => {
       let path = '';
       for (let p = name; u16[p >> 1]; p += 2) path += String.fromCharCode(u16[p >> 1]);
-      const st = vfs.stat(host.fullPath(path));
+      const st = vfs.stat(host.fullPath(path)), opened = host.nowMs();
       const avi = st && openAvi(vfs.size(st), (at, n) => vfsBytes(st, at, n));
       if (!avi) return E_FAIL;
-      Object.assign(self, { st, avi, path, shown: 0 });
+      Object.assign(self, { st, avi, path, opened, shown: 0 });
       decoder.film_open(/^iv50$/i.test(avi.codec) ? 1 : 0, avi.width, avi.height);
       return S_OK;
     }],

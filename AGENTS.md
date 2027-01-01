@@ -8,7 +8,7 @@ The Windows game of 2000, in its five known languages, runs in the browser and a
 
 | Path | Content |
 |---|---|
-| `source/web/` | page and game thread; `texts.js` all port texts (en, nl, fr, it, es); `fetch-gate.js` downloads and request limits |
+| `source/web/` | page and game thread; `texts.js` all port texts (en, nl, fr, it, es); `fetch-gate.js` downloads and request limits, `loader.js` and `store.js` downloads while the game runs |
 | `source/host/` | Windows functions; `smooth.js` pictures between the steps; `pointer.js` steering; `autosave.js` |
 | `tools/recomp/` | the recompiler; output `public/game/` (generated, not tracked); `PATCHES` in `build.py` are the corrected defects |
 | `tools/film-decoder/` | Indeo 5 and Cinepak from FFmpeg (LGPL), built file included |
@@ -36,6 +36,7 @@ Start everything that can make sound through `/home/rick/Documents/Work/Ports/re
 | Speed of the game, slow phone, flicker | `node tools/check-speed.mjs`, `measure.mjs` (alone on the computer), `check-flicker.mjs`, `tools/check-flicker.sh right` |
 | Screens and behavior | `node tools/screen-cases.mjs port`, then `node tools/screens.mjs check docs/screens.json` |
 | Request limit, short answers, update | `node tools/check-rate-limit.mjs --limit 12`, `check-short-answers.mjs`, `check-upgrade.mjs [--old DIR]` |
+| Sound on a mobile connection | `node tools/check-slow.mjs [--lines 4g,3g] [--browser firefox]`; after every change to loading or sound |
 | Installed Chrome and Firefox | `node tools/check-installed.mjs chrome`, `firefox` (`--url` for the live site) |
 | Android | `node tools/check-android.mjs --serial emulator-5598` |
 | Desktop | `xvfb-run -a node tools/check-desktop.mjs`, `tools/check-wine.sh RELEASE_DIR OUT_DIR [VERSION] [setup or zip]` |
@@ -53,6 +54,10 @@ Left stick and D-pad: move, or the pointer in menus. Right stick: pointer. A / C
 ## Timing
 
 The original limiter (`FUN_00403d30`) gives 30 steps a second, one picture each. The port keeps these steps in real time and draws more pictures in between, up to the speed of the display ([docs/recompiler.md](docs/recompiler.md)). There is no cap. Never let a change in `smooth.js` alter the picture at the end of a step: `run-headless.mjs --check-smooth 1` must report `"end":0`.
+
+## Downloads while the game runs
+
+A download never stops the game thread, because that thread hands out the film sound. The page fetches into shared memory, the game thread waits in short steps (`turn` in `worker.js`) and keeps the sound and timers going. Never put a synchronous request there. Rule: /home/rick/Documents/Work/Ports/preferences/sound-while-loading.md. `loader.js`, `store.js` and `fetch-gate.js` come from the port kit (`references/port-kit/engines/win32`); put improvements back there.
 
 ## Language screen
 

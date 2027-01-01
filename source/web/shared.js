@@ -11,6 +11,7 @@ export const CTRL = {
   IDLE: 30, WALL: 31,
   PLAYER: 34,                                          // 34, 35: Action Man's place in the level, 36: what he does (the number of the game's control object), 37: how often that changed (checks)
   FILMS: 38,                                           // films begun (checks)
+  HELD: 39,                                            // 1 = the host refuses for now: the game's clock stands still
   MONITOR: 33,                                         // 1 = the makers' monitor lines in a mission (-M)
 };
 export const RING = 256, REC = 6;
