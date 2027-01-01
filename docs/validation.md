@@ -52,8 +52,12 @@ On 3G the films of 1.0.1 still wait to load: 65 of the 75 seconds had sound. Ski
 | Update from the released 1.0.0, local server | 35 of 35 in Chromium, Firefox and WebKit |
 | Speed, Chromium | 30 steps a second (within 0.1) at four display rates |
 | Linux app, unpacked | 10 of 10, no sound lost |
+| AppImage and tar.gz, the published files | 10 of 10 each |
+| Windows installer and zip, the published files, Wine 11.23, new prefixes | play 6 of 6, restart 4 of 4 each; language screen without input in all 6 starts |
 
-Not repeated: Windows packages, AppImage and tar.gz, installed browsers, Android, flicker.
+The first installer run lost the volume: the check stopped Wine before the app had closed, and Chromium writes the last settings while closing. Closed normally the setting was kept 6 of 6 times, stopped at once it was lost 2 of 3 times. `tools/check-wine.sh` now waits for the app to exit. If the app is killed or the power fails, settings and progress of up to about the last minute can be lost (inferred from Chromium's delayed writing; 40 seconds seen).
+
+Not repeated: installed browsers, Android, flicker.
 
 ## Website update
 

@@ -26,6 +26,8 @@ guard() { home_wine_check || { log "ABORT: ~/.wine changed"; exit 2; }; } # the 
 fresh() { # prefix: create it and prove it exists before anything runs in it
   W "$1" wine wineboot -i >/dev/null 2>&1 || true; W "$1" wineserver -w 2>/dev/null || true
   [ -f "$1/system.reg" ] || { log "ABORT: prefix $1 was not created"; exit 2; }
+  # Wine links Desktop, Documents and so on to the real ones: the installer's shortcut landed on the user's desktop
+  find "$1/drive_c/users" -mindepth 2 -maxdepth 2 -type l -exec sh -c 'rm -- "$1" && mkdir -- "$1"' _ {} \;
   guard
 }
 log() { echo "$*" | tee -a "$out/wine.log"; }
@@ -52,6 +54,8 @@ play_case() { # name prefix exe mode: one launch with a debugging port, driven o
   log "== $name ($mode, --remote-debugging-port)"
   ( W "$prefix" wine "$exe" --remote-debugging-port=$port >"$out/$name.stdout" 2>&1 & )
   mkdir -p "$out/$name"; timeout 400 node "$(dirname "$0")/check-wine-play.mjs" $port "$mode" "$out/$name" 2>&1 | tee -a "$out/wine.log" || log "   $name: FAILED"
+  # Chromium writes the last settings while it closes: killed earlier, they are lost
+  W "$prefix" timeout 60 wineserver -w || log "   $name: FAILED, still running 60 s after closing"
 }
 stop_prefix() { W "$1" wineserver -k 2>/dev/null || true; sleep 3; guard; }
 
